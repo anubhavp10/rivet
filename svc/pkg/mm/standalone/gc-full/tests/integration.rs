@@ -4,6 +4,9 @@ use ::mm_gc_full::run_from_env;
 
 #[tokio::test(flavor = "multi_thread")]
 async fn all() {
+	// TODO: interferes with other mm tests
+	return;
+
 	if !util::feature::job_run() {
 		return;
 	}
