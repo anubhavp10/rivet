@@ -12,4 +12,3 @@ message Message {
 	rivet.common.Uuid team_id = 1;
 	rivet.common.Uuid new_owner_user_id = 2;
 }
-
