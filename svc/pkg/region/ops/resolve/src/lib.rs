@@ -5,17 +5,10 @@ use rivet_operation::prelude::*;
 async fn handle(
 	ctx: OperationContext<region::resolve::Request>,
 ) -> GlobalResult<region::resolve::Response> {
-	let datacenter_list_res = op!([ctx] cluster_datacenter_list {
-		cluster_ids: vec![util::env::default_cluster_id().into()],
-	})
-	.await?;
-	let cluster = unwrap!(
-		datacenter_list_res.clusters.first(),
-		"default cluster doesn't exist"
-	);
+	let region_list_res = op!([ctx] region_list { }).await?;
 
 	let datacenters_res = op!([ctx] cluster_datacenter_get {
-		datacenter_ids: cluster.datacenter_ids.clone(),
+		datacenter_ids: region_list_res.region_ids.clone(),
 	})
 	.await?;
 

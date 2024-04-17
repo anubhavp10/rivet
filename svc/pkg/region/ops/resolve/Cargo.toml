@@ -11,7 +11,7 @@ chirp-client = { path = "../../../../../lib/chirp/client" }
 prost = "0.10"
 
 cluster-datacenter-get = { path = "../../../cluster/ops/datacenter-get" }
-cluster-datacenter-list = { path = "../../../cluster/ops/datacenter-list" }
+region-list = { path = "../list" }
 
 [dependencies.sqlx]
 version = "0.7"
