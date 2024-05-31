@@ -22,6 +22,8 @@ const ENCRYPT_EMAIL: &str = "letsencrypt@rivet.gg";
 async fn worker(
 	ctx: &OperationContext<cluster::msg::datacenter_tls_issue::Message>,
 ) -> GlobalResult<()> {
+	return Ok(());
+
 	let datacenter_id = unwrap_ref!(ctx.datacenter_id).as_uuid();
 
 	// Create CF client
