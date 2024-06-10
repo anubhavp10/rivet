@@ -75,7 +75,9 @@ impl ActivityCtx {
 			.map_err(WorkflowError::OperationFailure)
 			.map_err(GlobalError::raw)
 	}
+}
 
+impl ActivityCtx {
 	pub fn name(&self) -> &str {
 		self.name
 	}
