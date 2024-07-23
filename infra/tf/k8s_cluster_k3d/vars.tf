@@ -14,10 +14,6 @@ variable "cargo_target_dir" {
 	type = string
 }
 
-variable "public_ip" {
-	type = string
-}
-
 variable "api_http_port" {
 	type = number
 }
