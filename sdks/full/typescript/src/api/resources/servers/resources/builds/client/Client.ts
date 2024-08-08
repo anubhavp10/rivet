@@ -44,17 +44,22 @@ export class Builds {
      *
      * @example
      *     await client.servers.builds.listBuilds({
-     *         tags: "string"
+     *         tags: "string",
+     *         gameId: "d5e9c84f-c2b2-4bf4-b4b0-7ffd7a9ffc32"
      *     })
      */
     public async listBuilds(
         request: Rivet.servers.GetBuildsRequest = {},
         requestOptions?: Builds.RequestOptions
     ): Promise<Rivet.servers.ListBuildsResponse> {
-        const { tags } = request;
+        const { tags, gameId } = request;
         const _queryParams: Record<string, string | string[] | object | object[]> = {};
         if (tags != null) {
             _queryParams["tags"] = tags;
+        }
+
+        if (gameId != null) {
+            _queryParams["game_id"] = gameId;
         }
 
         const _response = await (this._options.fetcher ?? core.fetcher)({
