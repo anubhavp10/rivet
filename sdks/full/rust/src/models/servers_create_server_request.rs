@@ -15,9 +15,8 @@
 pub struct ServersCreateServerRequest {
     #[serde(rename = "arguments", skip_serializing_if = "Option::is_none")]
     pub arguments: Option<Vec<String>>,
-    /// The name ID of the datacenter
     #[serde(rename = "datacenter")]
-    pub datacenter: String,
+    pub datacenter: uuid::Uuid,
     #[serde(rename = "environment", skip_serializing_if = "Option::is_none")]
     pub environment: Option<::std::collections::HashMap<String, String>>,
     #[serde(rename = "image")]
@@ -37,7 +36,7 @@ pub struct ServersCreateServerRequest {
 }
 
 impl ServersCreateServerRequest {
-    pub fn new(datacenter: String, image: uuid::Uuid, network: crate::models::ServersCreateServerNetworkRequest, resources: crate::models::ServersResources, tags: Option<serde_json::Value>) -> ServersCreateServerRequest {
+    pub fn new(datacenter: uuid::Uuid, image: uuid::Uuid, network: crate::models::ServersCreateServerNetworkRequest, resources: crate::models::ServersResources, tags: Option<serde_json::Value>) -> ServersCreateServerRequest {
         ServersCreateServerRequest {
             arguments: None,
             datacenter,

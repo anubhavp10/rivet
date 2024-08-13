@@ -20,7 +20,7 @@ pub struct ServersServer {
     #[serde(rename = "created_at")]
     pub created_at: i64,
     #[serde(rename = "datacenter")]
-    pub datacenter: String,
+    pub datacenter: uuid::Uuid,
     #[serde(rename = "destroyed_at", skip_serializing_if = "Option::is_none")]
     pub destroyed_at: Option<i64>,
     #[serde(rename = "environment", skip_serializing_if = "Option::is_none")]
@@ -45,7 +45,7 @@ pub struct ServersServer {
 }
 
 impl ServersServer {
-    pub fn new(cluster: uuid::Uuid, created_at: i64, datacenter: String, game: uuid::Uuid, id: uuid::Uuid, image: uuid::Uuid, network: crate::models::ServersNetwork, resources: crate::models::ServersResources, tags: Option<serde_json::Value>) -> ServersServer {
+    pub fn new(cluster: uuid::Uuid, created_at: i64, datacenter: uuid::Uuid, game: uuid::Uuid, id: uuid::Uuid, image: uuid::Uuid, network: crate::models::ServersNetwork, resources: crate::models::ServersResources, tags: Option<serde_json::Value>) -> ServersServer {
         ServersServer {
             arguments: None,
             cluster,

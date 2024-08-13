@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **arguments** | Option<**Vec<String>**> |  | [optional]
 **cluster** | [**uuid::Uuid**](uuid::Uuid.md) |  | 
 **created_at** | **i64** |  | 
-**datacenter** | **String** |  | 
+**datacenter** | [**uuid::Uuid**](uuid::Uuid.md) |  | 
 **destroyed_at** | Option<**i64**> |  | [optional]
 **environment** | Option<**::std::collections::HashMap<String, String>**> |  | [optional]
 **game** | [**uuid::Uuid**](uuid::Uuid.md) |  | 

@@ -107,7 +107,7 @@ Name | Type | Description  | Required | Notes
 
 ## servers_list
 
-> crate::models::ServersListServersResponse servers_list(game_id, tags, game)
+> crate::models::ServersListServersResponse servers_list(game_id, tags_json, game)
 
 
 Lists all servers associated with the token used. Can be filtered by tags in the query string.
@@ -118,7 +118,7 @@ Lists all servers associated with the token used. Can be filtered by tags in the
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **game_id** | **uuid::Uuid** |  | [required] |
-**tags** | Option<**String**> |  |  |
+**tags_json** | Option<**String**> |  |  |
 **game** | Option<**uuid::Uuid**> |  |  |
 
 ### Return type

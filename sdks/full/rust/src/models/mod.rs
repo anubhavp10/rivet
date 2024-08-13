@@ -624,6 +624,8 @@ pub mod servers_create_server_request;
 pub use self::servers_create_server_request::ServersCreateServerRequest;
 pub mod servers_create_server_response;
 pub use self::servers_create_server_response::ServersCreateServerResponse;
+pub mod servers_get_build_response;
+pub use self::servers_get_build_response::ServersGetBuildResponse;
 pub mod servers_get_server_logs_response;
 pub use self::servers_get_server_logs_response::ServersGetServerLogsResponse;
 pub mod servers_get_server_response;
