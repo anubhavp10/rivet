@@ -39,8 +39,8 @@ impl Auth {
 			.ok_or_else(|| err_code!(API_UNAUTHORIZED, reason = "No bearer token provided."))
 	}
 
-	pub fn server(&self) -> GlobalResult<rivet_claims::ent::GameService> {
-		self.claims()?.as_game_service()
+	pub fn server(&self) -> GlobalResult<rivet_claims::ent::EnvService> {
+		self.claims()?.as_env_service()
 	}
 
 	pub async fn check_game(
@@ -57,7 +57,7 @@ impl Auth {
 			namespace_ids: vec![env_id.into()],
 		})
 		.await?;
-		let env = unwrap!(ns_res.namespaces.first(), GAME_ENVIRONMENT_NOT_FOUND);
+		let env = unwrap_with!(ns_res.namespaces.first(), GAME_ENVIRONMENT_NOT_FOUND);
 
 		// Ensure belongs to game
 		ensure_with!(
@@ -73,14 +73,14 @@ impl Auth {
 				reason = "Cloud token cannot write to this game",
 			);
 			Ok(())
-		} else if let Ok(service_ent) = claims.as_game_service() {
+		} else if let Ok(service_ent) = claims.as_env_service() {
 			ensure_with!(
 				allow_service,
 				API_FORBIDDEN,
 				reason = "Cannot use service token for this endpoint."
 			);
 			ensure_with!(
-				service_ent.game_id == game_id,
+				service_ent.env_id == env_id,
 				API_FORBIDDEN,
 				reason = "Service token cannot write to this game",
 			);
@@ -137,7 +137,7 @@ impl Auth {
 		} else {
 			bail_with!(
 				CLAIMS_MISSING_ENTITLEMENT,
-				entitlements = "User, GameCloud, GameService"
+				entitlements = "User, GameCloud, EnvService"
 			);
 		}
 	}
