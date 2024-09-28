@@ -31,9 +31,8 @@ struct VlanIp {
 /// Under the hood, this will:
 ///
 /// 1. Schedule a Nomad job with artifact requests for the resources
-/// 2. Nomad will make a request for the given artifact to the Envoy outbound proxy (127.0.0.1:8080)
-/// 3. Envoy will use Maglev to route the request to the correct ATS cache instance (10.0.0.0/26)
-/// 4. ATS will check the cache for the artifact and, if not found, request it from the S3 origin
+/// 2. Nomad will make a request for the given artifact to ATS
+/// 3. ATS will check the cache for the artifact and, if not found, request it from the S3 origin
 ///
 /// Next time the artifact is requested (i.e. on a new lobby or custom lobby created), it will
 /// already be in the cache.
@@ -84,7 +83,7 @@ pub async fn prewarm_ats_cache(
 			.map(|(i, (path, build_id_hash))| {
 				// NOTE: The algorithm here for deterministically choosing the vlan ip should match the one
 				// used in the SQL statement in mm-lobby-create @ resolve_image_artifact_url
-				let idx = (*build_id_hash as i64 % vlan_ip_count).unsigned_abs() as usize;
+				let idx = (*build_id_hash as i64 % vlan_ip_count.max(1)).unsigned_abs() as usize;
 				let vlan_ip = &unwrap!(vlan_ips_in_region.nth(idx), "no vlan ip").vlan_ip;
 
 				Ok(backend::job::Parameter {
