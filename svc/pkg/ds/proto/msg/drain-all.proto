@@ -6,7 +6,7 @@ import "proto/common.proto";
 
 /// name = "msg-ds-drain-all"
 /// parameters = [
-/// 	{ name = "nomad_node_id" },
+/// 	{ name = "client_id" },
 /// ]
 message Message {
 	optional string nomad_node_id = 1;
