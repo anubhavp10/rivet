@@ -21,7 +21,7 @@ pub async fn run_standalone() {
 		Ok::<_, hyper::Error>(service_fn(serve_req))
 	}));
 	if let Err(err) = server.await {
-		tracing::error!(?err, "server error");
+		tracing::error!(?err, "metrics server error");
 	}
 }
 
