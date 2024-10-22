@@ -4,7 +4,7 @@ use crate::{
 
 /// Provider agnostic hardware specs.
 #[derive(Debug)]
-pub struct GameNodeConfig {
+pub struct ServerSpec {
 	pub cpu_cores: u32,
 	/// Mhz
 	pub cpu: u32,
@@ -16,15 +16,15 @@ pub struct GameNodeConfig {
 	pub bandwidth: u32,
 }
 
-impl GameNodeConfig {
-	pub fn from_linode(instance_type: &linode::types::InstanceType) -> GameNodeConfig {
+impl ServerSpec {
+	pub fn from_linode(instance_type: &linode::types::InstanceType) -> ServerSpec {
 		// Account for kernel memory overhead
 		// https://www.linode.com/community/questions/17791/why-doesnt-free-m-match-the-full-amount-of-ram-of-my-nanode-plan
 		let memory = instance_type.memory * 95 / 100;
 		// Remove reserved resources
 		let memory = memory - RESERVE_LB_MEMORY;
 
-		GameNodeConfig {
+		ServerSpec {
 			cpu_cores: instance_type.vcpus,
 			cpu: instance_type.vcpus * CPU_PER_CORE,
 			memory,
