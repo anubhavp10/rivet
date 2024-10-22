@@ -1,0 +1,10 @@
+[package]
+name = "runner-protocol"
+version = "0.1.0"
+edition = "2021"
+authors = ["Rivet Gaming, LLC <developer@rivet.gg>"]
+license = "Apache-2.0"
+
+[dependencies]
+serde = { version = "1.0.195", features = ["derive"] }
+uuid = { version = "1.6.1", features = ["v4"] }
