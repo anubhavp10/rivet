@@ -4,17 +4,17 @@ All URIs are relative to *https://api.rivet.gg*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**actor_builds_complete**](ActorBuildsApi.md#actor_builds_complete) | **POST** /builds/{build_id}/complete | 
-[**actor_builds_get**](ActorBuildsApi.md#actor_builds_get) | **GET** /builds/{build_id} | 
+[**actor_builds_complete**](ActorBuildsApi.md#actor_builds_complete) | **POST** /builds/{build}/complete | 
+[**actor_builds_get**](ActorBuildsApi.md#actor_builds_get) | **GET** /builds/{build} | 
 [**actor_builds_list**](ActorBuildsApi.md#actor_builds_list) | **GET** /builds | 
-[**actor_builds_patch_tags**](ActorBuildsApi.md#actor_builds_patch_tags) | **PATCH** /builds/{build_id}/tags | 
+[**actor_builds_patch_tags**](ActorBuildsApi.md#actor_builds_patch_tags) | **PATCH** /builds/{build}/tags | 
 [**actor_builds_prepare**](ActorBuildsApi.md#actor_builds_prepare) | **POST** /builds/prepare | 
 
 
 
 ## actor_builds_complete
 
-> actor_builds_complete(build_id, game_id, environment_id)
+> actor_builds_complete(build, project, environment)
 
 
 Marks an upload as complete.
@@ -24,9 +24,9 @@ Marks an upload as complete.
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**build_id** | **uuid::Uuid** |  | [required] |
-**game_id** | Option<**uuid::Uuid**> |  |  |
-**environment_id** | Option<**uuid::Uuid**> |  |  |
+**build** | **uuid::Uuid** |  | [required] |
+**project** | Option<**String**> |  |  |
+**environment** | Option<**String**> |  |  |
 
 ### Return type
 
@@ -46,19 +46,19 @@ Name | Type | Description  | Required | Notes
 
 ## actor_builds_get
 
-> crate::models::ActorGetBuildResponse actor_builds_get(build_id, game_id, environment_id, tags_json)
+> crate::models::ActorGetBuildResponse actor_builds_get(build, project, environment, tags_json)
 
 
-Lists all builds of the game associated with the token used. Can be filtered by tags in the query string.
+Lists all builds of the project associated with the token used. Can be filtered by tags in the query string.
 
 ### Parameters
 
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**build_id** | **uuid::Uuid** |  | [required] |
-**game_id** | Option<**uuid::Uuid**> |  |  |
-**environment_id** | Option<**uuid::Uuid**> |  |  |
+**build** | **uuid::Uuid** |  | [required] |
+**project** | Option<**String**> |  |  |
+**environment** | Option<**String**> |  |  |
 **tags_json** | Option<**String**> |  |  |
 
 ### Return type
@@ -79,18 +79,18 @@ Name | Type | Description  | Required | Notes
 
 ## actor_builds_list
 
-> crate::models::ActorListBuildsResponse actor_builds_list(game_id, environment_id, tags_json)
+> crate::models::ActorListBuildsResponse actor_builds_list(project, environment, tags_json)
 
 
-Lists all builds of the game associated with the token used. Can be filtered by tags in the query string.
+Lists all builds of the project associated with the token used. Can be filtered by tags in the query string.
 
 ### Parameters
 
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**game_id** | Option<**uuid::Uuid**> |  |  |
-**environment_id** | Option<**uuid::Uuid**> |  |  |
+**project** | Option<**String**> |  |  |
+**environment** | Option<**String**> |  |  |
 **tags_json** | Option<**String**> |  |  |
 
 ### Return type
@@ -111,7 +111,7 @@ Name | Type | Description  | Required | Notes
 
 ## actor_builds_patch_tags
 
-> serde_json::Value actor_builds_patch_tags(build_id, actor_patch_build_tags_request, game_id, environment_id)
+> serde_json::Value actor_builds_patch_tags(build, actor_patch_build_tags_request, project, environment)
 
 
 ### Parameters
@@ -119,10 +119,10 @@ Name | Type | Description  | Required | Notes
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**build_id** | **uuid::Uuid** |  | [required] |
+**build** | **uuid::Uuid** |  | [required] |
 **actor_patch_build_tags_request** | [**ActorPatchBuildTagsRequest**](ActorPatchBuildTagsRequest.md) |  | [required] |
-**game_id** | Option<**uuid::Uuid**> |  |  |
-**environment_id** | Option<**uuid::Uuid**> |  |  |
+**project** | Option<**String**> |  |  |
+**environment** | Option<**String**> |  |  |
 
 ### Return type
 
@@ -142,10 +142,10 @@ Name | Type | Description  | Required | Notes
 
 ## actor_builds_prepare
 
-> crate::models::ActorPrepareBuildResponse actor_builds_prepare(actor_prepare_build_request, game_id, environment_id)
+> crate::models::ActorPrepareBuildResponse actor_builds_prepare(actor_prepare_build_request, project, environment)
 
 
-Creates a new game build for the given game.
+Creates a new project build for the given project.
 
 ### Parameters
 
@@ -153,8 +153,8 @@ Creates a new game build for the given game.
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **actor_prepare_build_request** | [**ActorPrepareBuildRequest**](ActorPrepareBuildRequest.md) |  | [required] |
-**game_id** | Option<**uuid::Uuid**> |  |  |
-**environment_id** | Option<**uuid::Uuid**> |  |  |
+**project** | Option<**String**> |  |  |
+**environment** | Option<**String**> |  |  |
 
 ### Return type
 

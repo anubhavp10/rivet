@@ -26,16 +26,16 @@ All URIs are relative to *https://api.rivet.gg*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *ActorApi* | [**actor_create**](docs/ActorApi.md#actor_create) | **POST** /actors | 
-*ActorApi* | [**actor_destroy**](docs/ActorApi.md#actor_destroy) | **DELETE** /actors/{actor_id} | 
-*ActorApi* | [**actor_get**](docs/ActorApi.md#actor_get) | **GET** /actors/{actor_id} | 
+*ActorApi* | [**actor_destroy**](docs/ActorApi.md#actor_destroy) | **DELETE** /actors/{actor} | 
+*ActorApi* | [**actor_get**](docs/ActorApi.md#actor_get) | **GET** /actors/{actor} | 
 *ActorApi* | [**actor_list**](docs/ActorApi.md#actor_list) | **GET** /actors | 
-*ActorBuildsApi* | [**actor_builds_complete**](docs/ActorBuildsApi.md#actor_builds_complete) | **POST** /builds/{build_id}/complete | 
-*ActorBuildsApi* | [**actor_builds_get**](docs/ActorBuildsApi.md#actor_builds_get) | **GET** /builds/{build_id} | 
+*ActorBuildsApi* | [**actor_builds_complete**](docs/ActorBuildsApi.md#actor_builds_complete) | **POST** /builds/{build}/complete | 
+*ActorBuildsApi* | [**actor_builds_get**](docs/ActorBuildsApi.md#actor_builds_get) | **GET** /builds/{build} | 
 *ActorBuildsApi* | [**actor_builds_list**](docs/ActorBuildsApi.md#actor_builds_list) | **GET** /builds | 
-*ActorBuildsApi* | [**actor_builds_patch_tags**](docs/ActorBuildsApi.md#actor_builds_patch_tags) | **PATCH** /builds/{build_id}/tags | 
+*ActorBuildsApi* | [**actor_builds_patch_tags**](docs/ActorBuildsApi.md#actor_builds_patch_tags) | **PATCH** /builds/{build}/tags | 
 *ActorBuildsApi* | [**actor_builds_prepare**](docs/ActorBuildsApi.md#actor_builds_prepare) | **POST** /builds/prepare | 
-*ActorDatacentersApi* | [**actor_datacenters_list**](docs/ActorDatacentersApi.md#actor_datacenters_list) | **GET** /datacenters | 
-*ActorLogsApi* | [**actor_logs_get**](docs/ActorLogsApi.md#actor_logs_get) | **GET** /actors/{actor_id}/logs | 
+*ActorLogsApi* | [**actor_logs_get**](docs/ActorLogsApi.md#actor_logs_get) | **GET** /actors/{actor}/logs | 
+*ActorRegionsApi* | [**actor_regions_list**](docs/ActorRegionsApi.md#actor_regions_list) | **GET** /regions | 
 *AuthIdentityEmailApi* | [**auth_identity_email_complete_email_verification**](docs/AuthIdentityEmailApi.md#auth_identity_email_complete_email_verification) | **POST** /auth/identity/email/complete-verification | 
 *AuthIdentityEmailApi* | [**auth_identity_email_start_email_verification**](docs/AuthIdentityEmailApi.md#auth_identity_email_start_email_verification) | **POST** /auth/identity/email/start-verification | 
 *AuthTokensApi* | [**auth_tokens_refresh_identity_token**](docs/AuthTokensApi.md#auth_tokens_refresh_identity_token) | **POST** /auth/tokens/identity | 
@@ -170,7 +170,6 @@ Class | Method | HTTP request | Description
  - [ActorCreateActorRequest](docs/ActorCreateActorRequest.md)
  - [ActorCreateActorResponse](docs/ActorCreateActorResponse.md)
  - [ActorCreateActorRuntimeRequest](docs/ActorCreateActorRuntimeRequest.md)
- - [ActorDatacenter](docs/ActorDatacenter.md)
  - [ActorGameGuardRouting](docs/ActorGameGuardRouting.md)
  - [ActorGetActorLogsResponse](docs/ActorGetActorLogsResponse.md)
  - [ActorGetActorResponse](docs/ActorGetActorResponse.md)
@@ -178,7 +177,7 @@ Class | Method | HTTP request | Description
  - [ActorLifecycle](docs/ActorLifecycle.md)
  - [ActorListActorsResponse](docs/ActorListActorsResponse.md)
  - [ActorListBuildsResponse](docs/ActorListBuildsResponse.md)
- - [ActorListDatacentersResponse](docs/ActorListDatacentersResponse.md)
+ - [ActorListRegionsResponse](docs/ActorListRegionsResponse.md)
  - [ActorLogStream](docs/ActorLogStream.md)
  - [ActorNetwork](docs/ActorNetwork.md)
  - [ActorNetworkMode](docs/ActorNetworkMode.md)
@@ -190,6 +189,7 @@ Class | Method | HTTP request | Description
  - [ActorPortRouting](docs/ActorPortRouting.md)
  - [ActorPrepareBuildRequest](docs/ActorPrepareBuildRequest.md)
  - [ActorPrepareBuildResponse](docs/ActorPrepareBuildResponse.md)
+ - [ActorRegion](docs/ActorRegion.md)
  - [ActorResources](docs/ActorResources.md)
  - [ActorRuntime](docs/ActorRuntime.md)
  - [AuthCompleteStatus](docs/AuthCompleteStatus.md)

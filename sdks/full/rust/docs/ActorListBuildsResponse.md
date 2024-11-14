@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**builds** | [**Vec<crate::models::ActorBuild>**](ActorBuild.md) | A list of builds for the game associated with the token. | 
+**builds** | [**Vec<crate::models::ActorBuild>**](ActorBuild.md) | A list of builds for the project associated with the token. | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

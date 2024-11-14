@@ -14,8 +14,6 @@ docs/ActorCreateActorPortRequest.md
 docs/ActorCreateActorRequest.md
 docs/ActorCreateActorResponse.md
 docs/ActorCreateActorRuntimeRequest.md
-docs/ActorDatacenter.md
-docs/ActorDatacentersApi.md
 docs/ActorGameGuardRouting.md
 docs/ActorGetActorLogsResponse.md
 docs/ActorGetActorResponse.md
@@ -23,7 +21,7 @@ docs/ActorGetBuildResponse.md
 docs/ActorLifecycle.md
 docs/ActorListActorsResponse.md
 docs/ActorListBuildsResponse.md
-docs/ActorListDatacentersResponse.md
+docs/ActorListRegionsResponse.md
 docs/ActorLogStream.md
 docs/ActorLogsApi.md
 docs/ActorNetwork.md
@@ -36,6 +34,8 @@ docs/ActorPortQueryAuthorization.md
 docs/ActorPortRouting.md
 docs/ActorPrepareBuildRequest.md
 docs/ActorPrepareBuildResponse.md
+docs/ActorRegion.md
+docs/ActorRegionsApi.md
 docs/ActorResources.md
 docs/ActorRuntime.md
 docs/AuthCompleteStatus.md
@@ -371,8 +371,8 @@ docs/WatchResponse.md
 git_push.sh
 src/apis/actor_api.rs
 src/apis/actor_builds_api.rs
-src/apis/actor_datacenters_api.rs
 src/apis/actor_logs_api.rs
+src/apis/actor_regions_api.rs
 src/apis/auth_identity_email_api.rs
 src/apis/auth_tokens_api.rs
 src/apis/cloud_api.rs
@@ -422,7 +422,6 @@ src/models/actor_create_actor_port_request.rs
 src/models/actor_create_actor_request.rs
 src/models/actor_create_actor_response.rs
 src/models/actor_create_actor_runtime_request.rs
-src/models/actor_datacenter.rs
 src/models/actor_game_guard_routing.rs
 src/models/actor_get_actor_logs_response.rs
 src/models/actor_get_actor_response.rs
@@ -430,7 +429,7 @@ src/models/actor_get_build_response.rs
 src/models/actor_lifecycle.rs
 src/models/actor_list_actors_response.rs
 src/models/actor_list_builds_response.rs
-src/models/actor_list_datacenters_response.rs
+src/models/actor_list_regions_response.rs
 src/models/actor_log_stream.rs
 src/models/actor_network.rs
 src/models/actor_network_mode.rs
@@ -442,6 +441,7 @@ src/models/actor_port_query_authorization.rs
 src/models/actor_port_routing.rs
 src/models/actor_prepare_build_request.rs
 src/models/actor_prepare_build_response.rs
+src/models/actor_region.rs
 src/models/actor_resources.rs
 src/models/actor_runtime.rs
 src/models/auth_complete_status.rs
