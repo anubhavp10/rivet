@@ -6,7 +6,7 @@
             <access_management>1</access_management>
             
             <!-- No password -->
-            <password></password>
+            <password>default</password>
             
             <!-- Grant full access -->
             <profile>default</profile>
