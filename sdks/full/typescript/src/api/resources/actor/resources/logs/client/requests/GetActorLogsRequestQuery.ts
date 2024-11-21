@@ -9,7 +9,7 @@ import * as Rivet from "../../../../../../index";
  *     {
  *         project: "string",
  *         environment: "string",
- *         stream: Rivet.actor.LogStream.StdOut,
+ *         stream: "std_out",
  *         watchIndex: "string"
  *     }
  */

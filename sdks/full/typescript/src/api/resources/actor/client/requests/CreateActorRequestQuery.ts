@@ -22,7 +22,7 @@ import * as Rivet from "../../../../index";
  *                 }
  *             },
  *             network: {
- *                 mode: Rivet.actor.NetworkMode.Bridge,
+ *                 mode: "bridge",
  *                 ports: {}
  *             },
  *             resources: {

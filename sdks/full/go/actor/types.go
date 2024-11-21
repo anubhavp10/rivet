@@ -174,24 +174,24 @@ func (b *Build) String() string {
 	return fmt.Sprintf("%#v", b)
 }
 
-type GameGuardRouting struct {
+type GuardRouting struct {
 	Authorization *PortAuthorization `json:"authorization,omitempty"`
 
 	_rawJSON json.RawMessage
 }
 
-func (g *GameGuardRouting) UnmarshalJSON(data []byte) error {
-	type unmarshaler GameGuardRouting
+func (g *GuardRouting) UnmarshalJSON(data []byte) error {
+	type unmarshaler GuardRouting
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*g = GameGuardRouting(value)
+	*g = GuardRouting(value)
 	g._rawJSON = json.RawMessage(data)
 	return nil
 }
 
-func (g *GameGuardRouting) String() string {
+func (g *GuardRouting) String() string {
 	if len(g._rawJSON) > 0 {
 		if value, err := core.StringifyJSON(g._rawJSON); err == nil {
 			return value
@@ -437,8 +437,8 @@ func (p *PortQueryAuthorization) String() string {
 }
 
 type PortRouting struct {
-	GameGuard *GameGuardRouting `json:"game_guard,omitempty"`
-	Host      *HostRouting      `json:"host,omitempty"`
+	Guard *GuardRouting `json:"guard,omitempty"`
+	Host  *HostRouting  `json:"host,omitempty"`
 
 	_rawJSON json.RawMessage
 }
