@@ -33,6 +33,7 @@ twox-hash = "1.6.3"
 uuid = { version = "1.6.1", features = ["v4"] }
 
 runner-protocol.workspace = true
+actor-kv.workspace = true
 
 [dependencies.deno_runtime]
 workspace = true
