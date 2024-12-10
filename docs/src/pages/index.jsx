@@ -1,14 +1,14 @@
-import Main from '@/framer/main';
+import IndexFramer from '@/framer/index';
 
 export default function Index() {
 	return (
 		<div>
-			<Main.Responsive 
-				style={{ width: '100%' }}
+			<IndexFramer.Responsive
+				style={{ width: '100%', background: '#000000' }}
 				variants={{
-					lg: 'Desktop',
+					xl: 'Desktop',
 					md: 'Tablet',
-					base: 'Phone',
+					sm: 'Phone',
 				}}
 			/>
 		</div>
