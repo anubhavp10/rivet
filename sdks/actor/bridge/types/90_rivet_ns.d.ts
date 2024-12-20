@@ -1,6 +1,6 @@
 // DO NOT MODIFY
 //
-// Generated from sdks/actor-bridge/
+// Generated from sdks/actor/bridge/
 
 import type { Metadata } from "./types/metadata.d.ts";
 export type { Metadata } from "./types/metadata.d.ts";

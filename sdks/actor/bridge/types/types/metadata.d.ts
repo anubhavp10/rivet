@@ -1,6 +1,6 @@
 // DO NOT MODIFY
 //
-// Generated from sdks/actor-bridge/
+// Generated from sdks/actor/bridge/
 
 export interface Metadata {
 	actor: {
