@@ -11,7 +11,10 @@ export interface GetOptions {
 /**
  * Retrieves a value from the key-value store.
  */
-declare function get<K, V>(key: K, options?: GetOptions): Promise<V | null>;
+export declare function get<K, V>(
+	key: K,
+	options?: GetOptions,
+): Promise<V | null>;
 /**
  * Options for the `getBatch` function.
  */
@@ -21,7 +24,7 @@ export interface GetBatchOptions {
 /**
  * Retrieves a batch of key-value pairs.
  */
-declare function getBatch<K extends Array<unknown>, V>(
+export declare function getBatch<K extends Array<unknown>, V>(
 	keys: K,
 	options?: GetBatchOptions,
 ): Promise<HashMap<K[number], V>>;
@@ -44,7 +47,9 @@ export interface ListOptions<K> {
  * @param {ListOptions} [options] - Options.
  * @returns {Promise<HashMap<Key, Entry>>} The retrieved values.
  */
-declare function list<K, V>(options?: ListOptions<K>): Promise<HashMap<K, V>>;
+export declare function list<K, V>(
+	options?: ListOptions<K>,
+): Promise<HashMap<K, V>>;
 /**
  * Options for the `put` function.
  */
@@ -59,7 +64,7 @@ export interface PutOptions {
  * @param {PutOptions} [options] - Options.
  * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
-declare function put<K, V>(
+export declare function put<K, V>(
 	key: K,
 	value: V | ArrayBuffer,
 	options?: PutOptions,
@@ -77,7 +82,7 @@ export interface PutBatchOptions {
  * @param {PutBatchOptions} [options] - Options.
  * @returns {Promise<void>} A promise that resolves when the batch operation is complete.
  */
-declare function putBatch<K, V>(
+export declare function putBatch<K, V>(
 	obj: Map<K, V | ArrayBuffer>,
 	options?: PutBatchOptions,
 ): Promise<void>;
@@ -87,22 +92,23 @@ declare function putBatch<K, V>(
  * @param {Key} key - The key of the key-value pair to delete.
  * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
-declare function delete_<K>(key: K): Promise<void>;
+export declare function delete_<K>(key: K): Promise<void>;
 /**
  * Deletes a batch of key-value pairs from the key-value store.
  *
  * @param {Key[]} keys - A list of keys to delete.
  * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
-declare function deleteBatch<K extends Array<unknown>>(keys: K): Promise<void>;
+export declare function deleteBatch<K extends Array<unknown>>(
+	keys: K,
+): Promise<void>;
 /**
  * Deletes all data from the key-value store. **This CANNOT be undone.**
  *
  * @returns {Promise<void>} A promise that resolves when the operation is complete.
  */
-declare function deleteAll(): Promise<void>;
+export declare function deleteAll(): Promise<void>;
 declare class HashMap<K, V> {
-	#private;
 	constructor(internal: [K, V][]);
 	get(key: K): V | undefined;
 	/**
@@ -124,3 +130,4 @@ export declare const KV_NAMESPACE: {
 	deleteBatch: typeof deleteBatch;
 	deleteAll: typeof deleteAll;
 };
+export type Kv = typeof KV_NAMESPACE;
