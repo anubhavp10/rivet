@@ -1,14 +1,13 @@
 {
 	"compilerOptions": {
-		"target": "esnext",
+		"target": "ESNext",
 		"module": "ESNext",
-		"strict": true,
-		"skipLibCheck": true,
-		"esModuleInterop": true,
-		"stripInternal": true,
 		"moduleResolution": "bundler",
 		"types": ["node"],
-		"lib": ["ESNext", "DOM"]
+		"allowSyntheticDefaultImports": true,
+		"esModuleInterop": true,
+		"noEmit": true,
+		"isolatedModules": true
 	},
-	"include": ["**/*.ts"]
+	"include": ["src/**/*.ts"]
 }
