@@ -54,3 +54,4 @@ export declare function createIsEqual<Meta>({
 	equals,
 	strict,
 }: CreateIsEqualOptions<Meta>): <A, B>(a: A, b: B) => boolean;
+export {};
