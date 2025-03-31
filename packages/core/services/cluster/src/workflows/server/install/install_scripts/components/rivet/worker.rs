@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, path::PathBuf};
 
 use chirp_workflow::prelude::*;
 use url::Url;
@@ -14,7 +14,7 @@ use super::{
 	TUNNEL_API_EDGE_PORT,
 };
 
-pub async fn install(config: &rivet_config::Config) -> GlobalResult<String> {
+pub fn install(config: &rivet_config::Config) -> GlobalResult<String> {
 	let provision_config = &config.server()?.rivet.provision()?;
 
 	Ok(include_str!("../../files/rivet_worker_install.sh")
@@ -52,7 +52,8 @@ pub fn configure(config: &rivet_config::Config) -> GlobalResult<String> {
 				}),
 				auth: server_config.rivet.auth.clone(),
 				api_public: ApiPublic {
-					public_origin: Some(server_config.rivet.edge_api_url("___DATACENTER_NAME_ID___")?),
+					// NOTE: Templated later
+					public_origin: None,
 					respect_forwarded_for: Some(true),
 					..server_config.rivet.api_public.clone()
 				},
@@ -71,7 +72,7 @@ pub fn configure(config: &rivet_config::Config) -> GlobalResult<String> {
 					server_id: Uuid::nil(),
 					api_lan_address: None,
 					intercom_endpoint: Url::parse(&format!("http://127.0.0.1:{TUNNEL_API_EDGE_PORT}"))?,
-					redirect_logs: Some(true),
+					redirect_logs_dir: Some(PathBuf::from("/var/log/rivet-edge-server")),
 				}),
 				..Default::default()
 			},
@@ -145,6 +146,13 @@ pub fn configure(config: &rivet_config::Config) -> GlobalResult<String> {
 	edge_config_json["server"]["rivet"]["edge"]["cluster_id"] = "___CLUSTER_ID___".into();
 	edge_config_json["server"]["rivet"]["edge"]["datacenter_id"] = "___DATACENTER_ID___".into();
 	edge_config_json["server"]["rivet"]["edge"]["server_id"] = "___SERVER_ID___".into();
+	// HACK: The url crate makes all url hostnames lowercase, revert that change
+	edge_config_json["server"]["rivet"]["api_public"]["public_origin"] = server_config
+		.rivet
+		.edge_api_url("___DATACENTER_NAME_ID___")?
+		.to_string()
+		.replace("___datacenter_name_id___", "___DATACENTER_NAME_ID___")
+		.into();
 
 	Ok(include_str!("../../files/rivet_worker_configure.sh")
 		.replace(
