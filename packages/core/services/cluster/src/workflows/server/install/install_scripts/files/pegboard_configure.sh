@@ -1,3 +1,5 @@
+# SEE ALSO: docker/dev-full/rivet-client/pegboard-configure.sh
+
 PUBLIC_IP=$(ip -4 route get 1.0.0.0 | awk '{print $7; exit}')
 
 # MARK: Pegboard config
