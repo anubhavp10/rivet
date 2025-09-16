@@ -4,8 +4,8 @@
 
 import * as core from "../../../../core";
 import * as Rivet from "../../../index";
-import urlJoin from "url-join";
 import * as serializers from "../../../../serialization/index";
+import urlJoin from "url-join";
 import * as errors from "../../../../errors/index";
 
 export declare namespace Namespaces {
@@ -42,7 +42,7 @@ export class Namespaces {
         request: Rivet.NamespacesListRequest = {},
         requestOptions?: Namespaces.RequestOptions,
     ): Promise<Rivet.NamespacesListResponse> {
-        const { limit, cursor, name } = request;
+        const { limit, cursor, name, namespaceId } = request;
         const _queryParams: Record<string, string | string[] | object | object[] | null> = {};
         if (limit != null) {
             _queryParams["limit"] = limit.toString();
@@ -54,6 +54,16 @@ export class Namespaces {
 
         if (name != null) {
             _queryParams["name"] = name;
+        }
+
+        if (namespaceId != null) {
+            if (Array.isArray(namespaceId)) {
+                _queryParams["namespace_id"] = namespaceId.map((item) =>
+                    serializers.RivetId.jsonOrThrow(item, { unrecognizedObjectKeys: "strip" }),
+                );
+            } else {
+                _queryParams["namespace_id"] = namespaceId;
+            }
         }
 
         const _response = await (this._options.fetcher ?? core.fetcher)({

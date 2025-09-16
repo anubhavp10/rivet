@@ -17,16 +17,13 @@ pub struct Datacenter {
     pub datacenter_label: i32,
     #[serde(rename = "name")]
     pub name: String,
-    #[serde(rename = "url")]
-    pub url: String,
 }
 
 impl Datacenter {
-    pub fn new(datacenter_label: i32, name: String, url: String) -> Datacenter {
+    pub fn new(datacenter_label: i32, name: String) -> Datacenter {
         Datacenter {
             datacenter_label,
             name,
-            url,
         }
     }
 }
