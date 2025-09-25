@@ -1,3 +1,4 @@
+use rivet_util::Id;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
@@ -9,6 +10,8 @@ use crate::pagination::Pagination;
 pub struct ListQuery {
 	pub namespace: String,
 	pub name: Option<String>,
+	#[serde(default)]
+	pub runner_ids: Option<String>,
 	pub include_stopped: Option<bool>,
 	pub limit: Option<usize>,
 	pub cursor: Option<String>,
