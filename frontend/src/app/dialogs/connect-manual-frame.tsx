@@ -1,274 +1,240 @@
-import { faRailway, faServer, Icon } from "@rivet-gg/icons";
-import { useQuery } from "@tanstack/react-query";
-import { useFormContext } from "react-hook-form";
-import * as ConnectRailwayForm from "@/app/forms/connect-railway-form";
+import { faCheck, faServer, faSpinnerThird, Icon } from "@rivet-gg/icons";
 import {
-	Button,
-	CopyButton,
-	type DialogContentProps,
-	DiscreteInput,
-	Frame,
-	Label,
-	Skeleton,
-} from "@/components";
-import { useEngineCompatDataProvider } from "@/components/actors";
+	useInfiniteQuery,
+	useMutation,
+	usePrefetchInfiniteQuery,
+	useSuspenseInfiniteQuery,
+} from "@tanstack/react-query";
+import confetti from "canvas-confetti";
+import { useEffect } from "react";
+import { useController, useFormContext } from "react-hook-form";
+import z from "zod";
+import * as ConnectVercelForm from "@/app/forms/connect-vercel-form";
+import { cn, type DialogContentProps, Frame } from "@/components";
+import { type Region, useEngineCompatDataProvider } from "@/components/actors";
 import { defineStepper } from "@/components/ui/stepper";
-import { engineEnv } from "@/lib/env";
-import { NeedHelp } from "../forms/connect-vercel-form";
+import { StepperForm } from "../forms/stepper-form";
+import { EnvVariablesStep } from "./connect-railway-frame";
 
-const { Stepper } = defineStepper(
-	{
-		id: "initial",
-		title: "Get Started",
-	},
+const stepper = defineStepper(
 	{
 		id: "step-1",
+		title: "Configure",
+		assist: false,
+		next: "Next",
+		schema: z.object({
+			runnerName: z.string().min(1, "Runner name is required"),
+			datacenters: z
+				.record(z.boolean())
+				.refine(
+					(data) => Object.values(data).some(Boolean),
+					"At least one datacenter must be selected",
+				),
+			headers: z.array(z.tuple([z.string(), z.string()])).default([]),
+			slotsPerRunner: z.coerce.number().min(1, "Must be at least 1"),
+			maxRunners: z.coerce.number().min(1, "Must be at least 1"),
+			runnerMargin: z.coerce.number().min(0, "Must be 0 or greater"),
+		}),
+	},
+	{
+		id: "step-2",
 		title: "Deploy",
+		assist: false,
+		schema: z.object({}),
+		next: "Next",
 	},
 	{
 		id: "step-3",
-		title: "Wait for the Runner to connect",
+		title: "Confirm Connection",
+		assist: false,
+		schema: z.object({
+			success: z.boolean().refine((v) => v === true, {
+				message: "Runner must be connected to proceed",
+			}),
+		}),
+		next: "Add",
 	},
 );
 
-interface ConnectManualFrameContentProps extends DialogContentProps {}
+interface CreateProjectFrameContentProps extends DialogContentProps {}
 
-export default function ConnectManualFrameContent({
+export default function CreateProjectFrameContent({
 	onClose,
-}: ConnectManualFrameContentProps) {
+}: CreateProjectFrameContentProps) {
+	usePrefetchInfiniteQuery({
+		...useEngineCompatDataProvider().regionsQueryOptions(),
+		pages: Infinity,
+	});
+
+	const { data: datacenters } = useSuspenseInfiniteQuery(
+		useEngineCompatDataProvider().regionsQueryOptions(),
+	);
+
 	return (
-		<ConnectRailwayForm.Form
-			onSubmit={async () => {}}
-			mode="onChange"
-			defaultValues={{
-				runnerName: "default",
-				datacenter: "auto",
-			}}
-		>
+		<>
 			<Frame.Header>
 				<Frame.Title className="gap-2 flex items-center">
 					<div>
-						Add <Icon icon={faServer} className="ml-0.5" /> Manual
-						Runner
+						Add <Icon icon={faServer} className="ml-0.5" /> Custom
 					</div>
 				</Frame.Title>
 			</Frame.Header>
 			<Frame.Content>
-				<FormStepper onClose={onClose} />
+				<FormStepper onClose={onClose} datacenters={datacenters} />
 			</Frame.Content>
-		</ConnectRailwayForm.Form>
+		</>
 	);
 }
 
-function FormStepper({ onClose }: { onClose?: () => void }) {
+function FormStepper({
+	onClose,
+	datacenters,
+}: {
+	onClose?: () => void;
+	datacenters: Region[];
+}) {
+	const { mutateAsync } = useMutation({
+		...useEngineCompatDataProvider().createRunnerConfigMutationOptions(),
+		onSuccess: () => {
+			confetti({
+				angle: 60,
+				spread: 55,
+				origin: { x: 0 },
+			});
+			confetti({
+				angle: 120,
+				spread: 55,
+				origin: { x: 1 },
+			});
+			onClose?.();
+		},
+	});
 	return (
-		<Stepper.Provider variant="vertical">
-			{({ methods }) => (
+		<StepperForm
+			{...stepper}
+			onSubmit={async ({ values }) => {
+				const selectedDatacenters = Object.entries(values.datacenters)
+					.filter(([, selected]) => selected)
+					.map(([id]) => id);
+
+				const config = Object.fromEntries(
+					selectedDatacenters.map((dc) => [
+						dc,
+						{
+							normal: {},
+							metadata: { provider: "custom" },
+						},
+					]),
+				);
+
+				await mutateAsync({
+					name: values.runnerName,
+					config,
+				});
+			}}
+			defaultValues={{
+				runnerName: "default",
+				slotsPerRunner: 25,
+				maxRunners: 1000,
+				runnerMargin: 0,
+				headers: [],
+				success: false,
+				datacenters: Object.fromEntries(
+					datacenters.map((dc) => [dc.id, true]),
+				),
+			}}
+			content={{
+				"step-1": () => <Step1 />,
+				"step-2": () => <Step2 />,
+				"step-3": () => <Step3 />,
+			}}
+		/>
+	);
+}
+
+function Step1() {
+	return (
+		<div className="space-y-4">
+			<ConnectVercelForm.RunnerName />
+			<ConnectVercelForm.Datacenters />
+			<ConnectVercelForm.Headers />
+			<ConnectVercelForm.SlotsPerRunner />
+			<ConnectVercelForm.MaxRunners />
+			<ConnectVercelForm.RunnerMargin />
+		</div>
+	);
+}
+
+function Step2() {
+	return (
+		<>
+			<p>Set the following environment variables.</p>
+			<EnvVariablesStep />
+		</>
+	);
+}
+
+function Step3({ provider = "custom" }: { provider?: string }) {
+	usePrefetchInfiniteQuery({
+		...useEngineCompatDataProvider().runnersQueryOptions(),
+		pages: Infinity,
+	});
+
+	const { data: queryData } = useInfiniteQuery({
+		...useEngineCompatDataProvider().runnersQueryOptions(),
+		refetchInterval: 1000,
+		maxPages: Infinity,
+	});
+
+	const { watch } = useFormContext();
+
+	const datacenters: Record<string, boolean> = watch("datacenters");
+	const chosenDatacenters = Object.entries(datacenters)
+		.filter(([, enabled]) => enabled)
+		.map(([dc]) => dc);
+
+	const runnerName: string = watch("runnerName");
+
+	const success = chosenDatacenters
+		.map((dc) =>
+			queryData?.find(
+				(runner) =>
+					runner.datacenter === dc && runner.name === runnerName,
+			),
+		)
+		.every((v) => v);
+
+	const {
+		field: { onChange },
+	} = useController({ name: "success" });
+
+	useEffect(() => {
+		onChange(success);
+	}, [success]);
+
+	return (
+		<div
+			className={cn(
+				"text-center h-24 text-muted-foreground text-sm overflow-hidden flex items-center justify-center",
+				success && "text-primary-foreground",
+			)}
+		>
+			{success ? (
 				<>
-					<Stepper.Navigation>
-						{methods.all.map((step) => (
-							<Stepper.Step
-								key={step.id}
-								className="min-w-0"
-								of={step.id}
-								onClick={() => methods.goTo(step.id)}
-							>
-								<Stepper.Title>{step.title}</Stepper.Title>
-								{methods.when(step.id, (step) => {
-									return (
-										<Stepper.Panel className="space-y-4">
-											{step.id === "initial" && (
-												<>
-													<p>
-														Connect any
-														RivetKit-compatible
-														runner.
-													</p>
-													<ConnectRailwayForm.RunnerName />
-													<ConnectRailwayForm.Datacenter />
-												</>
-											)}
-											{step.id === "step-1" && (
-												<EnvVariablesStep />
-											)}
-											{step.id === "step-3" && (
-												<div>
-													<ConnectRailwayForm.ConnectionCheck />
-												</div>
-											)}
-											<Stepper.Controls>
-												{step.id === "step-3" ? (
-													<NeedHelp />
-												) : null}
-												<Button
-													type="button"
-													variant="secondary"
-													onClick={methods.prev}
-													disabled={methods.isFirst}
-												>
-													Previous
-												</Button>
-												<Button
-													onClick={
-														methods.isLast
-															? onClose
-															: methods.next
-													}
-												>
-													{methods.isLast
-														? "Done"
-														: "Next"}
-												</Button>
-											</Stepper.Controls>
-										</Stepper.Panel>
-									);
-								})}
-							</Stepper.Step>
-						))}
-					</Stepper.Navigation>
+					<Icon icon={faCheck} className="mr-1.5 text-primary" />{" "}
+					Runner successfully connected
 				</>
-			)}
-		</Stepper.Provider>
-	);
-}
-
-function EnvVariablesStep() {
-	return (
-		<>
-			<p>Set the following environment variables in your deployment.</p>
-			<div>
-				<div
-					className="gap-1 items-center grid grid-cols-2"
-					data-env-variables
-				>
-					<Label className="text-muted-foreground text-xs mb-1">
-						Key
-					</Label>
-					<Label className="text-muted-foreground text-xs mb-1">
-						Value
-					</Label>
-					<RivetEndpointEnv />
-					<RivetTokenEnv />
-					<RivetNamespaceEnv />
-					<RivetRunnerEnv />
-				</div>
-				<div className="mt-2 flex justify-end">
-					<CopyButton
-						value={() => {
-							const inputs =
-								document.querySelectorAll<HTMLInputElement>(
-									"[data-env-variables] input",
-								);
-							return Array.from(inputs)
-								.reduce((acc, input, index) => {
-									if (index % 2 === 0) {
-										acc.push(
-											`${input.value}=${inputs[index + 1]?.value}`,
-										);
-									}
-									return acc;
-								}, [] as string[])
-								.join("\n");
-						}}
-					>
-						<Button variant="ghost" size="sm">
-							Copy all raw
-						</Button>
-					</CopyButton>
-				</div>
-			</div>
-		</>
-	);
-}
-
-function RivetRunnerEnv() {
-	const { watch } = useFormContext();
-
-	const runnerName = watch("runnerName");
-	if (runnerName === "rivetkit") return null;
-
-	return (
-		<>
-			<DiscreteInput
-				aria-label="environment variable key"
-				value="RIVET_RUNNER"
-				show
-			/>
-			<DiscreteInput
-				aria-label="environment variable value"
-				value={runnerName}
-				show
-			/>
-		</>
-	);
-}
-
-function RivetTokenEnv() {
-	const { data, isLoading } = useQuery(
-		useEngineCompatDataProvider().engineAdminTokenQueryOptions(),
-	);
-	return (
-		<>
-			<DiscreteInput
-				aria-label="environment variable key"
-				value="RIVET_TOKEN"
-				show
-			/>
-			{isLoading ? (
-				<Skeleton className="w-full h-10" />
 			) : (
-				<DiscreteInput
-					aria-label="environment variable value"
-					value={data || ""}
-				/>
+				<div className="flex flex-col items-center gap-2">
+					<div className="flex items-center">
+						<Icon
+							icon={faSpinnerThird}
+							className="mr-1.5 animate-spin"
+						/>{" "}
+						Waiting for Runner to connect...
+					</div>
+				</div>
 			)}
-		</>
+		</div>
 	);
 }
-
-function RivetEndpointEnv() {
-	const url = useSelectedDatacenter();
-	return (
-		<>
-			<DiscreteInput
-				aria-label="environment variable key"
-				value="RIVET_ENDPOINT"
-				show
-			/>
-			<DiscreteInput
-				aria-label="environment variable value"
-				value={url}
-				show
-			/>
-		</>
-	);
-}
-
-function RivetNamespaceEnv() {
-	const dataProvider = useEngineCompatDataProvider();
-	return (
-		<>
-			<DiscreteInput
-				aria-label="environment variable key"
-				value="RIVET_NAMESPACE"
-				show
-			/>
-			<DiscreteInput
-				aria-label="environment variable value"
-				value={dataProvider.engineNamespace || ""}
-				show
-			/>
-		</>
-	);
-}
-
-const useSelectedDatacenter = () => {
-	const { watch } = useFormContext();
-	const datacenter = watch("datacenter");
-
-	const { data } = useQuery(
-		useEngineCompatDataProvider().regionQueryOptions(datacenter),
-	);
-
-	return data?.url || engineEnv().VITE_APP_API_URL;
-};
