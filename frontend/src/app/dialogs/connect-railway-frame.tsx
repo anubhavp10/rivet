@@ -1,27 +1,41 @@
-import { faQuestionCircle, faRailway, Icon } from "@rivet-gg/icons";
-import { useQuery } from "@tanstack/react-query";
-import * as ConnectRailwayForm from "@/app/forms/connect-railway-form";
-import { HelpDropdown } from "@/app/help-dropdown";
+import { faRailway, Icon } from "@rivet-gg/icons";
 import {
+	useQuery,
+	useSuspenseInfiniteQuery,
+	useSuspenseQuery,
+} from "@tanstack/react-query";
+import { useFormContext } from "react-hook-form";
+import * as ConnectRailwayForm from "@/app/forms/connect-railway-form";
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
 	Button,
+	CopyButton,
 	type DialogContentProps,
 	DiscreteInput,
 	Frame,
+	Label,
 	Skeleton,
 } from "@/components";
 import { useEngineCompatDataProvider } from "@/components/actors";
 import { defineStepper } from "@/components/ui/stepper";
-import { cloudEnv, engineEnv } from "@/lib/env";
+import { engineEnv } from "@/lib/env";
 import { NeedHelp } from "../forms/connect-vercel-form";
 
 const { Stepper } = defineStepper(
+	{
+		id: "initial",
+		title: "Get Started",
+	},
 	{
 		id: "step-1",
 		title: "Deploy to Railway",
 	},
 	{
 		id: "step-3",
-		title: "Wait for a Runner to connect",
+		title: "Wait for the Runner to connect",
 	},
 );
 
@@ -30,10 +44,24 @@ interface ConnectRailwayFrameContentProps extends DialogContentProps {}
 export default function ConnectRailwayFrameContent({
 	onClose,
 }: ConnectRailwayFrameContentProps) {
+	const { data } = useSuspenseInfiniteQuery(
+		useEngineCompatDataProvider().regionsQueryOptions(),
+	);
+
+	const prefferedRegionForRailway =
+		data.find((region) => region.name.toLowerCase().includes("us-west"))
+			?.id ||
+		data.find((region) => region.name.toLowerCase().includes("ore"))?.id ||
+		"auto";
+
 	return (
 		<ConnectRailwayForm.Form
 			onSubmit={async () => {}}
-			defaultValues={{ endpoint: "" }}
+			mode="onChange"
+			defaultValues={{
+				runnerName: "default",
+				datacenter: prefferedRegionForRailway,
+			}}
 		>
 			<Frame.Header>
 				<Frame.Title className="gap-2 flex items-center">
@@ -50,10 +78,6 @@ export default function ConnectRailwayFrameContent({
 }
 
 function FormStepper({ onClose }: { onClose?: () => void }) {
-	const dataProvider = useEngineCompatDataProvider();
-
-	const { data } = useQuery(dataProvider.engineAdminTokenQueryOptions());
-
 	return (
 		<Stepper.Provider variant="vertical">
 			{({ methods }) => (
@@ -70,6 +94,28 @@ function FormStepper({ onClose }: { onClose?: () => void }) {
 								{methods.when(step.id, (step) => {
 									return (
 										<Stepper.Panel className="space-y-4">
+											{step.id === "initial" && (
+												<>
+													We're going to help you
+													deploy a RivetKit project to
+													Railway and connect it to
+													Rivet.
+													<Accordion
+														type="single"
+														collapsible
+													>
+														<AccordionItem value="item-1">
+															<AccordionTrigger>
+																Advanced options
+															</AccordionTrigger>
+															<AccordionContent className="px-2 space-y-2">
+																<ConnectRailwayForm.RunnerName />
+																<ConnectRailwayForm.Datacenter />
+															</AccordionContent>
+														</AccordionItem>
+													</Accordion>
+												</>
+											)}
 											{step.id === "step-1" && (
 												<>
 													<p>
@@ -81,24 +127,7 @@ function FormStepper({ onClose }: { onClose?: () => void }) {
 														template to get started
 														quickly.
 													</p>
-													<a
-														href={`https://railway.com/new/template/rivet-cloud-starter?referralCode=RC7bza&utm_medium=integration&utm_source=template&utm_campaign=generic&RIVET_TOKEN=${data}&RIVET_ENDPOINT=${
-															engineEnv()
-																.VITE_APP_API_URL
-														}&RIVET_NAMESPACE=${
-															dataProvider.engineNamespace
-														}`}
-														target="_blank"
-														rel="noreferrer"
-														className="inline-block h-10"
-													>
-														<img
-															height={40}
-															src="https://railway.com/button.svg"
-															alt="Deploy to Railway"
-														/>
-													</a>
-
+													<DeployToRailwayButton />
 													<EnvVariablesStep />
 												</>
 											)}
@@ -144,30 +173,172 @@ function FormStepper({ onClose }: { onClose?: () => void }) {
 }
 
 function EnvVariablesStep() {
-	const dataProvider = useEngineCompatDataProvider();
-
-	const { data, isLoading } = useQuery(
-		dataProvider.engineAdminTokenQueryOptions(),
-	);
-
 	return (
 		<>
 			<p>
 				Set the following environment variables in your Railway project
 				settings.
 			</p>
-			<div className="gap-1 items-center grid grid-cols-2">
-				<DiscreteInput value="RIVET_ENDPOINT" show />
-				<DiscreteInput value={engineEnv().VITE_APP_API_URL} />
-				<DiscreteInput value="RIVET_TOKEN" show />
-				{isLoading ? (
-					<Skeleton className="w-56 h-10" />
-				) : (
-					<DiscreteInput value={data || ""} />
-				)}
-				<DiscreteInput value="RIVET_NAMESPACE" show />
-				<DiscreteInput value={dataProvider.engineNamespace} show />
+			<div>
+				<div
+					className="gap-1 items-center grid grid-cols-2"
+					data-env-variables
+				>
+					<Label className="text-muted-foreground text-xs mb-1">
+						Key
+					</Label>
+					<Label className="text-muted-foreground text-xs mb-1">
+						Value
+					</Label>
+					<RivetEndpointEnv />
+					<RivetTokenEnv />
+					<RivetNamespaceEnv />
+					<RivetRunnerEnv />
+				</div>
+				<div className="mt-2 flex justify-end">
+					<CopyButton
+						value={() => {
+							const inputs =
+								document.querySelectorAll<HTMLInputElement>(
+									"[data-env-variables] input",
+								);
+							return Array.from(inputs)
+								.reduce((acc, input, index) => {
+									if (index % 2 === 0) {
+										acc.push(
+											`${input.value}=${inputs[index + 1]?.value}`,
+										);
+									}
+									return acc;
+								}, [] as string[])
+								.join("\n");
+						}}
+					>
+						<Button variant="ghost" size="sm">
+							Copy all raw
+						</Button>
+					</CopyButton>
+				</div>
 			</div>
 		</>
 	);
 }
+
+function RivetRunnerEnv() {
+	const { watch } = useFormContext();
+
+	const runnerName = watch("runnerName");
+	if (runnerName === "rivetkit") return null;
+
+	return (
+		<>
+			<DiscreteInput
+				aria-label="environment variable key"
+				value="RIVET_RUNNER"
+				show
+			/>
+			<DiscreteInput
+				aria-label="environment variable value"
+				value={runnerName}
+				show
+			/>
+		</>
+	);
+}
+
+function RivetTokenEnv() {
+	const { data, isLoading } = useQuery(
+		useEngineCompatDataProvider().engineAdminTokenQueryOptions(),
+	);
+	return (
+		<>
+			<DiscreteInput
+				aria-label="environment variable key"
+				value="RIVET_TOKEN"
+				show
+			/>
+			{isLoading ? (
+				<Skeleton className="w-full h-10" />
+			) : (
+				<DiscreteInput
+					aria-label="environment variable value"
+					value={data || ""}
+				/>
+			)}
+		</>
+	);
+}
+
+function RivetEndpointEnv() {
+	const url = useSelectedDatacenter();
+	return (
+		<>
+			<DiscreteInput
+				aria-label="environment variable key"
+				value="RIVET_ENDPOINT"
+				show
+			/>
+			<DiscreteInput
+				aria-label="environment variable value"
+				value={url}
+				show
+			/>
+		</>
+	);
+}
+
+function RivetNamespaceEnv() {
+	const dataProvider = useEngineCompatDataProvider();
+	return (
+		<>
+			<DiscreteInput
+				aria-label="environment variable key"
+				value="RIVET_NAMESPACE"
+				show
+			/>
+			<DiscreteInput
+				aria-label="environment variable value"
+				value={dataProvider.engineNamespace || ""}
+				show
+			/>
+		</>
+	);
+}
+
+function DeployToRailwayButton() {
+	const dataProvider = useEngineCompatDataProvider();
+	const { watch } = useFormContext();
+
+	const url = useSelectedDatacenter();
+	const { data } = useQuery(dataProvider.engineAdminTokenQueryOptions());
+	const runnerName = watch("runnerName");
+	return (
+		<a
+			href={`https://railway.com/new/template/rivet-cloud-starter?referralCode=RC7bza&utm_medium=integration&utm_source=template&utm_campaign=generic&RIVET_TOKEN=${data}&RIVET_ENDPOINT=${
+				url || ""
+			}&RIVET_NAMESPACE=${
+				dataProvider.engineNamespace || ""
+			}&RIVET_RUNNER=${runnerName || ""}`}
+			target="_blank"
+			rel="noreferrer"
+			className="inline-block h-10"
+		>
+			<img
+				height={40}
+				src="https://railway.com/button.svg"
+				alt="Deploy to Railway"
+			/>
+		</a>
+	);
+}
+
+const useSelectedDatacenter = () => {
+	const { watch } = useFormContext();
+	const datacenter = watch("datacenter");
+
+	const { data } = useQuery(
+		useEngineCompatDataProvider().regionQueryOptions(datacenter),
+	);
+
+	return data?.url || engineEnv().VITE_APP_API_URL;
+};
