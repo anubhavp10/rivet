@@ -86,9 +86,10 @@ function FormStepper({
 		<StepperForm
 			{...stepper}
 			content={{
-				"step-1": () => <Step1 />,
-				"step-2": () => <Step2 />,
-				"step-3": () => <Step3 />,
+				"initial-info": () => <StepInitialInfo />,
+				"api-route": () => <StepApiRoute />,
+				"vercel-settings": () => <StepVercelSettings />,
+				deploy: () => <StepDeploy />,
 			}}
 			onSubmit={async ({ values }) => {
 				const selectedDatacenters = Object.entries(values.datacenters)
@@ -102,7 +103,9 @@ function FormStepper({
 						slotsPerRunner: values.slotsPerRunner,
 						runnersMargin: values.runnerMargin,
 						requestLifespan:
-							ConnectVercelForm.PLAN_TO_MAX_DURATION[values.plan],
+							ConnectVercelForm.PLAN_TO_MAX_DURATION[
+								values.plan
+							] - 5, // Subtract 5s to ensure we don't hit Vercel's timeout
 						headers: Object.fromEntries(
 							values.headers.map(([key, value]) => [key, value]),
 						),
@@ -138,7 +141,7 @@ function FormStepper({
 	);
 }
 
-function Step1() {
+function StepInitialInfo() {
 	return (
 		<>
 			<ConnectVercelForm.Plan />
@@ -162,12 +165,17 @@ function Step1() {
 	);
 }
 
-function Step2() {
+function StepApiRoute() {
+	const plan = useWatch<FormValues>({ name: "plan" as const });
+	return <ConnectVercelForm.IntegrationCode plan={plan || "hobby"} />;
+}
+
+function StepVercelSettings() {
 	const plan = useWatch<FormValues>({ name: "plan" as const });
 	return <ConnectVercelForm.Json plan={plan || "hobby"} />;
 }
 
-function Step3() {
+function StepDeploy() {
 	return (
 		<>
 			<p>
