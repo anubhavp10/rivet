@@ -4,8 +4,10 @@
 
 /**
  * @example
- *     {}
+ *     {
+ *         namespace: "namespace"
+ *     }
  */
 export interface ActorsDeleteRequest {
-    namespace?: string;
+    namespace: string;
 }
