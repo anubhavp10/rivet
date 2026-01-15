@@ -3,36 +3,30 @@
 import { useState, useEffect } from "react";
 import {
 	Terminal,
-	Zap,
-	Globe,
 	ArrowRight,
-	Box,
 	Database,
 	Check,
-	Cpu,
 	RefreshCw,
 	Clock,
-	Cloud,
-	LayoutGrid,
-	Activity,
-	Wifi,
-	AlertCircle,
-	Gamepad2,
-	MessageSquare,
-	Bot,
+	Globe,
 	Users,
-	FileText,
-	Workflow,
-	Gauge,
-	Eye,
-	Brain,
-	Sparkles,
 	Network,
+	Lock,
+	Split,
+	ArrowLeftRight,
+	GitMerge,
+	Siren,
+	Workflow,
+	Microchip,
+	BrainCircuit,
+	Boxes,
+	Wifi,
+	FileCode,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
 // --- Shared Design Components ---
-const Badge = ({ text, color = "orange" }) => {
+const Badge = ({ text, color = "purple" }: { text: string; color?: "purple" | "blue" | "orange" }) => {
 	const colorClasses = {
 		orange: "text-orange-400 border-orange-500/20 bg-orange-500/10",
 		blue: "text-blue-400 border-blue-500/20 bg-blue-500/10",
@@ -49,7 +43,7 @@ const Badge = ({ text, color = "orange" }) => {
 	);
 };
 
-const CodeBlock = ({ code, fileName = "agent.ts" }) => {
+const CodeBlock = ({ code, fileName = "agent.ts" }: { code: string; fileName?: string }) => {
 	return (
 		<div className="relative group rounded-xl overflow-hidden border border-white/10 bg-black shadow-2xl">
 			<div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent z-10" />
@@ -71,11 +65,9 @@ const CodeBlock = ({ code, fileName = "agent.ts" }) => {
 								</span>
 								<span className="table-cell">
 									{(() => {
-										// Simple custom tokenizer for this snippet
-										const tokens = [];
+										const tokens: JSX.Element[] = [];
 										let current = line;
 
-										// Handle comments first (consume rest of line)
 										const commentIndex = current.indexOf("//");
 										let comment = "";
 										if (commentIndex !== -1) {
@@ -83,33 +75,26 @@ const CodeBlock = ({ code, fileName = "agent.ts" }) => {
 											current = current.slice(0, commentIndex);
 										}
 
-										// Split remaining code by delimiters but keep them
 										const parts = current.split(/([a-zA-Z0-9_$]+|"[^"]*"|'[^']*'|\s+|[(){},.;:[\]])/g).filter(Boolean);
 
 										parts.forEach((part, j) => {
 											const trimmed = part.trim();
 
-											// Keywords
 											if (["import", "from", "export", "const", "return", "async", "await", "function", "let", "var"].includes(trimmed)) {
 												tokens.push(<span key={j} className="text-purple-400">{part}</span>);
 											}
-											// Functions & Special Rivet Terms
 											else if (["actor", "broadcast", "streamText", "spawn", "rpc"].includes(trimmed)) {
 												tokens.push(<span key={j} className="text-blue-400">{part}</span>);
 											}
-											// Object Keys / Properties / Methods
-											else if (["state", "actions", "history", "ticketId", "chat", "message", "model", "messages", "onChunk", "delta", "role", "content", "text", "subtasks", "runWorkflow", "goal", "researcher", "coder", "gatherInfo", "generate", "context", "code", "status", "complete"].includes(trimmed)) {
+											else if (["state", "actions", "history", "goals", "role", "content", "text", "calls", "execute", "generate", "tools", "ai"].includes(trimmed)) {
 												tokens.push(<span key={j} className="text-blue-300">{part}</span>);
 											}
-											// Strings
 											else if (part.startsWith('"') || part.startsWith("'")) {
-												tokens.push(<span key={j} className="text-[#FF4500]">{part}</span>);
+												tokens.push(<span key={j} className="text-purple-300">{part}</span>);
 											}
-											// Numbers
 											else if (!isNaN(Number(trimmed)) && trimmed !== "") {
 												tokens.push(<span key={j} className="text-emerald-400">{part}</span>);
 											}
-											// Default (punctuation, variables like 'c', etc)
 											else {
 												tokens.push(<span key={j} className="text-zinc-300">{part}</span>);
 											}
@@ -131,9 +116,14 @@ const CodeBlock = ({ code, fileName = "agent.ts" }) => {
 	);
 };
 
-// --- Refined Agent Card matching landing page style with color highlights ---
-const SolutionCard = ({ title, description, icon: Icon, color = "orange" }) => {
-	const getColorClasses = (col) => {
+// --- Feature Card matching site style ---
+const FeatureCard = ({ title, description, icon: Icon, color = "purple" }: { 
+	title: string; 
+	description: string; 
+	icon: React.ComponentType<{ className?: string }>; 
+	color?: "purple" | "blue" | "orange" | "emerald" | "zinc" 
+}) => {
+	const getColorClasses = (col: string) => {
 		switch (col) {
 			case "orange":
 				return {
@@ -171,14 +161,23 @@ const SolutionCard = ({ title, description, icon: Icon, color = "orange" }) => {
 					border: "border-emerald-500",
 					glow: "rgba(16,185,129,0.15)",
 				};
+			case "zinc":
+				return {
+					bg: "bg-zinc-500/10",
+					text: "text-zinc-400",
+					hoverBg: "group-hover:bg-zinc-500/20",
+					hoverShadow: "group-hover:shadow-[0_0_15px_rgba(113,113,122,0.5)]",
+					border: "border-zinc-500",
+					glow: "rgba(113,113,122,0.15)",
+				};
 			default:
 				return {
-					bg: "bg-orange-500/10",
-					text: "text-orange-400",
-					hoverBg: "group-hover:bg-orange-500/20",
-					hoverShadow: "group-hover:shadow-[0_0_15px_rgba(249,115,22,0.5)]",
-					border: "border-orange-500",
-					glow: "rgba(249,115,22,0.15)",
+					bg: "bg-purple-500/10",
+					text: "text-purple-400",
+					hoverBg: "group-hover:bg-purple-500/20",
+					hoverShadow: "group-hover:shadow-[0_0_15px_rgba(168,85,247,0.5)]",
+					border: "border-purple-500",
+					glow: "rgba(168,85,247,0.15)",
 				};
 		}
 	};
@@ -186,17 +185,13 @@ const SolutionCard = ({ title, description, icon: Icon, color = "orange" }) => {
 
 	return (
 		<div className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] backdrop-blur-sm transition-all duration-300 flex flex-col h-full hover:border-white/20 hover:shadow-[0_0_30px_-10px_rgba(255,255,255,0.1)]">
-			{/* Top Shine Highlight */}
 			<div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-50 group-hover:opacity-100 transition-opacity z-10" />
-
-			{/* Top Left Reflection/Glow */}
 			<div
 				className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
 				style={{
 					background: `radial-gradient(circle at top left, ${c.glow} 0%, transparent 50%)`,
 				}}
 			/>
-			{/* Sharp Edge Highlight (Masked) */}
 			<div className={`absolute top-0 left-0 w-24 h-24 rounded-tl-xl border-t border-l ${c.border} opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-20 [mask-image:linear-gradient(135deg,black_0%,transparent_50%)]`} />
 
 			<div className="p-6 flex flex-col flex-grow relative z-10">
@@ -217,12 +212,12 @@ const SolutionCard = ({ title, description, icon: Icon, color = "orange" }) => {
 // --- Page Sections ---
 const Hero = () => (
 	<section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
-		<div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-purple-500/[0.03] blur-[100px] rounded-full pointer-events-none" />
+		<div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-purple-500/[0.05] blur-[100px] rounded-full pointer-events-none" />
 
 		<div className="max-w-7xl mx-auto px-6 relative z-10">
 			<div className="flex flex-col lg:flex-row gap-16 items-center">
 				<div className="flex-1 max-w-2xl">
-					<Badge text="Rivet for Agents" color="purple" />
+					<Badge text="The Agentic Primitive" color="purple" />
 
 					<motion.h1
 						initial={{ opacity: 0, y: 20 }}
@@ -230,8 +225,8 @@ const Hero = () => (
 						transition={{ duration: 0.5 }}
 						className="text-5xl md:text-7xl font-medium text-white tracking-tight leading-[1.1] mb-6"
 					>
-						Build <br />
-						<span className="text-purple-400">AI Agents.</span>
+						Agent <br />
+						<span className="text-purple-400">Orchestration.</span>
 					</motion.h1>
 
 					<motion.p
@@ -240,7 +235,7 @@ const Hero = () => (
 						transition={{ duration: 0.5, delay: 0.1 }}
 						className="text-lg md:text-xl text-zinc-400 leading-relaxed mb-8 max-w-lg"
 					>
-						LLMs are stateless. Agents shouldn't be. Rivet Actors provide the persistent memory, tool execution environment, and long-running context your agents need to thrive.
+						LLMs are stateless. Agents need durability. Rivet Actors provide the persistent memory and orchestration logic required to build autonomous AI systems.
 					</motion.p>
 					<motion.div
 						initial={{ opacity: 0, y: 20 }}
@@ -252,32 +247,35 @@ const Hero = () => (
 							Deploy Agent
 							<ArrowRight className="w-4 h-4" />
 						</button>
+						<button className="font-v2 subpixel-antialiased inline-flex items-center justify-center whitespace-nowrap rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white shadow-sm hover:border-white/20 transition-colors gap-2">
+							<Terminal className="w-4 h-4" />
+							npm install rivetkit
+						</button>
 					</motion.div>
 				</div>
 				<div className="flex-1 w-full max-w-xl">
 					<div className="relative">
 						<div className="absolute -inset-1 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-xl blur opacity-40" />
 						<CodeBlock
-							fileName="support_agent.ts"
+							fileName="reasoning_actor.ts"
 							code={`import { actor } from "rivetkit";
-import { openai } from "@ai-sdk/openai";
 
-export const supportAgent = actor({
-  // Context window persists in memory
-  state: { history: [], ticketId: null },
+export const smartAgent = actor({
+  // Persistent memory state
+  state: { history: [], goals: [] },
+
   actions: {
-    chat: async (c, message) => {
-      c.state.history.push({ role: 'user', content: message });
+    think: async (c, input) => {
+      // Actors hold context in RAM across requests
+      c.state.history.push({ role: 'user', content: input });
       
-      // Stream thought process
-      const result = await streamText({
-        model: openai('gpt-4-turbo'),
-        messages: c.state.history,
-        onChunk: (chunk) => c.broadcast("delta", chunk)
-      });
-      // Automatically save context
-      c.state.history.push({ role: 'assistant', content: result.text });
-      return result.text;
+      const res = await c.ai.generate(c.state.history);
+      
+      // Atomic tool execution
+      const toolOutput = await c.tools.execute(res.calls);
+      c.state.history.push({ role: 'assistant', content: res.text });
+      
+      return res.text;
     }
   }
 });`}
@@ -289,18 +287,10 @@ export const supportAgent = actor({
 	</section>
 );
 
-const MemoryArchitecture = () => {
-	// Animation Step State
-	const [step, setStep] = useState(0);
-
-	useEffect(() => {
-		const interval = setInterval(() => setStep((s) => (s + 1) % 3), 2500);
-		return () => clearInterval(interval);
-	}, []);
-
+const AgentArchitecture = () => {
 	return (
 		<section className="py-24 bg-black border-y border-white/5 relative">
-			<div className="max-w-7xl mx-auto px-6">
+			<div className="max-w-7xl mx-auto px-6 text-center">
 				<div className="mb-16">
 					<motion.h2
 						initial={{ opacity: 0, y: 20 }}
@@ -309,164 +299,94 @@ const MemoryArchitecture = () => {
 						transition={{ duration: 0.5 }}
 						className="text-3xl md:text-5xl font-medium text-white mb-6 tracking-tight"
 					>
-						Why Actors for Agents?
+						Build Agents with Actors
 					</motion.h2>
 					<motion.p
 						initial={{ opacity: 0, y: 20 }}
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.5, delay: 0.1 }}
-						className="text-zinc-400 max-w-2xl text-lg leading-relaxed"
+						className="text-zinc-400 max-w-2xl mx-auto text-lg leading-relaxed"
 					>
-						Traditional architectures force you to fetch conversation history from a database for every single token generated. Rivet Actors keep the context hot in RAM.
+						Actors provide long-running processes, in-memory context, and realtime/native protocols for building stateful AI agents.
 					</motion.p>
 				</div>
 
-				<div className="grid lg:grid-cols-2 gap-12 items-center">
-					{/* Diagram */}
-					<div className="relative h-80 rounded-2xl border border-white/10 bg-zinc-900/20 flex items-center justify-center overflow-hidden">
-						{/* The Loop */}
-						<div className="relative z-10 flex items-center gap-4">
-							{/* User */}
-							<div className={`flex flex-col items-center transition-opacity duration-500 ${step === 0 ? "opacity-100" : "opacity-40"}`}>
-								<div className="w-12 h-12 rounded-full bg-white flex items-center justify-center mb-2 shadow-[0_0_20px_white]">
-									<Users className="w-6 h-6 text-black" />
+				<motion.div
+					initial={{ opacity: 0, y: 20 }}
+					whileInView={{ opacity: 1, y: 0 }}
+					viewport={{ once: true }}
+					transition={{ duration: 0.5, delay: 0.2 }}
+					className="relative h-[500px] w-full max-w-5xl mx-auto rounded-2xl border border-white/10 bg-zinc-900/10 flex items-center justify-center overflow-hidden p-8"
+				>
+					<div className="absolute inset-0 bg-[linear-gradient(rgba(168,85,247,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(168,85,247,0.03)_1px,transparent_1px)] bg-[size:40px_40px]" />
+					
+					{/* Central Agent Actor */}
+					<div className="relative z-10 w-[450px] h-[300px] rounded-2xl border border-purple-500/30 bg-zinc-950/90 backdrop-blur-xl flex flex-col p-6 shadow-[0_0_100px_rgba(168,85,247,0.1)]">
+						<div className="flex items-center justify-between mb-6">
+							<div className="flex items-center gap-2">
+								<div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center border border-purple-500/40">
+									<BrainCircuit className="w-5 h-5 text-purple-400" />
 								</div>
-								<span className="text-xs font-mono text-zinc-400">User</span>
+								<span className="text-sm font-medium text-white tracking-tight">Agent Actor: uuid-402</span>
 							</div>
+							<div className="px-2 py-0.5 rounded bg-green-500/10 text-green-400 text-[10px] font-medium border border-green-500/20 uppercase tracking-widest">Active</div>
+						</div>
 
-							{/* Flow Arrow */}
-							<div className="w-16 h-[2px] bg-zinc-700 relative overflow-hidden">
-								<div className={`absolute inset-0 bg-purple-500 transition-transform duration-1000 ${step === 0 ? "translate-x-0" : "translate-x-full"}`} />
-							</div>
-
-							{/* The Actor (Memory + Compute) */}
-							<div
-								className={`relative w-40 h-40 rounded-full border-2 ${step === 1 ? "border-purple-500 shadow-[0_0_30px_rgba(168,85,247,0.3)]" : "border-zinc-700"} bg-black flex flex-col items-center justify-center transition-all duration-500`}
-							>
-								<div className="absolute inset-2 rounded-full border border-white/5 border-dashed animate-[spin_10s_linear_infinite]" />
-								<Brain className={`w-8 h-8 mb-2 transition-colors ${step === 1 ? "text-purple-400" : "text-zinc-600"}`} />
-								<div className="text-xs font-mono text-zinc-400 text-center">
-									Agent Actor
-									<br />
-									<span className="text-[10px] text-zinc-600">(Hot Context)</span>
+						<div className="grid grid-cols-2 gap-4 flex-1">
+							<div className="rounded-xl border border-white/5 bg-white/5 p-4 flex flex-col gap-2">
+								<div className="flex items-center gap-2 text-purple-300 font-mono text-[10px] uppercase tracking-wider">
+									<Database className="w-3 h-3" /> State
 								</div>
-
-								{/* Tool Call Bubble */}
-								<div
-									className={`absolute -top-4 right-0 bg-zinc-800 border border-zinc-600 px-2 py-1 rounded text-[10px] text-orange-400 font-mono transition-all duration-300 ${step === 1 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
-								>
-									Thinking...
+								<div className="flex-1 bg-black/40 rounded p-2 font-mono text-[9px] text-zinc-500 overflow-hidden text-left leading-relaxed">
+									{`history: [...] \ncontext_window: 12k \nactive_goal: "refactor"`}
 								</div>
 							</div>
-							{/* Flow Arrow */}
-							<div className="w-16 h-[2px] bg-zinc-700 relative overflow-hidden">
-								<div className={`absolute inset-0 bg-purple-500 transition-transform duration-1000 ${step === 2 ? "translate-x-0" : "-translate-x-full"}`} />
-							</div>
-							{/* Tool/Output */}
-							<div className={`flex flex-col items-center transition-opacity duration-500 ${step === 2 ? "opacity-100" : "opacity-40"}`}>
-								<div className="w-12 h-12 rounded-full border border-white/20 bg-zinc-900 flex items-center justify-center mb-2">
-									<Terminal className="w-5 h-5 text-white" />
+							<div className="rounded-xl border border-white/5 bg-white/5 p-4 flex flex-col gap-2">
+								<div className="flex items-center gap-2 text-purple-300 font-mono text-[10px] uppercase tracking-wider">
+									<Microchip className="w-3 h-3" /> Reasoning
 								</div>
-								<span className="text-xs font-mono text-zinc-400">Tool</span>
+								<div className="flex-1 flex flex-col items-center justify-center gap-2">
+									<div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+										<div className="h-full bg-purple-500 w-1/3 animate-[pulse_2s_infinite]" />
+									</div>
+									<span className="text-[9px] text-zinc-500">Planning step...</span>
+								</div>
+							</div>
+							<div className="rounded-xl border border-white/5 bg-white/5 p-3 col-span-2 flex items-center gap-4">
+								<div className="text-purple-300 font-mono text-[10px] uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+									<Terminal className="w-3 h-3" /> Active Tools:
+								</div>
+								<div className="flex gap-2">
+									<div className="px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-[9px] text-zinc-400">GIT-WORKSPACE</div>
+									<div className="px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-[9px] text-zinc-400">SHELL-EXEC</div>
+								</div>
 							</div>
 						</div>
 					</div>
 
-					{/* Feature List */}
-					<div className="space-y-6">
-						<motion.div
-							initial={{ opacity: 0, x: 20 }}
-							whileInView={{ opacity: 1, x: 0 }}
-							viewport={{ once: true }}
-							transition={{ duration: 0.5 }}
-							className="group"
-						>
-							<h3 className="text-xl font-medium text-white mb-2 flex items-center gap-2">
-								<Database className="w-5 h-5 text-purple-400" />
-								Zero-Latency Context
-							</h3>
-							<p className="text-zinc-400 text-sm leading-relaxed">
-								Conversation history and embedding vectors stay in the Actor's heap. No database queries required to "rehydrate" the agent state for each message.
-							</p>
-						</motion.div>
-						<div className="w-full h-[1px] bg-white/5" />
-						<motion.div
-							initial={{ opacity: 0, x: 20 }}
-							whileInView={{ opacity: 1, x: 0 }}
-							viewport={{ once: true }}
-							transition={{ duration: 0.5, delay: 0.1 }}
-							className="group"
-						>
-							<h3 className="text-xl font-medium text-white mb-2 flex items-center gap-2">
-								<Clock className="w-5 h-5 text-blue-400" />
-								Long-Running "Thought" Loops
-							</h3>
-							<p className="text-zinc-400 text-sm leading-relaxed">
-								Agents often need to chain multiple tool calls (CoT). Actors can run for minutes or hours, maintaining their state throughout the entire reasoning chain without timeouts.
-							</p>
-						</motion.div>
-						<div className="w-full h-[1px] bg-white/5" />
-						<motion.div
-							initial={{ opacity: 0, x: 20 }}
-							whileInView={{ opacity: 1, x: 0 }}
-							viewport={{ once: true }}
-							transition={{ duration: 0.5, delay: 0.2 }}
-							className="group"
-						>
-							<h3 className="text-xl font-medium text-white mb-2 flex items-center gap-2">
-								<Users className="w-5 h-5 text-orange-400" />
-								Multi-User Collaboration
-							</h3>
-							<p className="text-zinc-400 text-sm leading-relaxed">
-								Since the Actor is a live process, multiple users can connect to the same Agent instance simultaneously via WebSockets to collaborate or monitor execution.
-							</p>
-						</motion.div>
+					{/* Connection Arrows */}
+					<div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+						<div className="w-full h-full relative">
+							<div className="absolute top-1/2 left-[5%] w-[15%] h-[1px] bg-gradient-to-r from-transparent via-purple-500/50 to-purple-500 animate-pulse" />
+							<div className="absolute top-1/2 left-[4%] -translate-y-1/2 text-[10px] font-mono text-zinc-600">CLIENT REQUEST</div>
+							
+							<div className="absolute top-1/2 right-[5%] w-[15%] h-[1px] bg-gradient-to-l from-transparent via-purple-500/50 to-purple-500" />
+							<div className="absolute top-1/2 right-[4%] -translate-y-1/2 text-[10px] font-mono text-zinc-600 text-right">TOOL RESPONSE</div>
+						</div>
 					</div>
-				</div>
+				</motion.div>
 			</div>
 		</section>
 	);
 };
 
-const AgentCapabilities = () => {
-	const capabilities = [
-		{
-			title: "Streaming by Default",
-			description: "Native support for SSE and WebSocket streaming. Pipe tokens from the LLM directly to the client with zero overhead.",
-			icon: Wifi,
-			color: "blue",
-		},
-		{
-			title: "Tool Execution Sandbox",
-			description: "Actors provide a secure isolation boundary. Run Python scripts or API calls without blocking your main API fleet.",
-			icon: Terminal,
-			color: "orange",
-		},
-		{
-			title: "Human-in-the-Loop",
-			description: "Pause execution, wait for a human approval signal via RPC, and then resume the agent's context exactly where it left off.",
-			icon: Users,
-			color: "purple",
-		},
-		{
-			title: "Scheduled Wake-ups",
-			description: "Set an alarm for your agent. It can sleep to disk and wake up in 2 days to follow up with a user automatically.",
-			icon: Clock,
-			color: "emerald",
-		},
-		{
-			title: "Knowledge Graph State",
-			description: "Keep a complex graph of entities in memory. Update relationships dynamically as the conversation progresses.",
-			icon: Network,
-			color: "blue",
-		},
-		{
-			title: "Vendor Neutral",
-			description: "Swap between OpenAI, Anthropic, or local Llama models instantly. The Actor pattern abstracts the underlying intelligence.",
-			icon: Globe,
-			color: "orange",
-		},
+const AgentFeatures = () => {
+	const features = [
+		{ title: "Long-Running Tasks", description: "Agents can 'hibernate' while waiting for external API callbacks or human approval, consuming zero resources.", icon: Clock, color: "zinc" as const },
+		{ title: "Realtime", description: "Stream responses and updates in real-time via WebSockets. Agents can broadcast events, progress updates, and intermediate results as they work.", icon: Wifi, color: "orange" as const },
+		{ title: "Durable Execution", description: "Actors persist their thought process. If the server restarts, the agent resumes exactly where it left off, mid-thought.", icon: RefreshCw, color: "purple" as const },
+		{ title: "Orchestration", description: "Communicate between agents using low-latency RPC. Agents can 'hand off' state to each other effortlessly. Auto-scaling ensures optimal resource allocation as workloads grow.", icon: ArrowLeftRight, color: "purple" as const },
 	];
 
 	return (
@@ -477,22 +397,21 @@ const AgentCapabilities = () => {
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true }}
 					transition={{ duration: 0.5 }}
-					className="mb-20 text-center"
+					className="mb-20"
 				>
-					<h2 className="text-3xl md:text-5xl font-medium text-white mb-6 tracking-tight">Built for the Agentic Future</h2>
-					<p className="text-zinc-400 text-lg leading-relaxed">The infrastructure primitives you need to move beyond simple chatbots.</p>
+					<h2 className="text-3xl md:text-5xl font-medium text-white mb-6 tracking-tight">Why Actors for Agents?</h2>
+					<p className="text-zinc-400 max-w-2xl text-lg leading-relaxed">Rivet Actors are the fundamental building blocks for agents that need to reason about state over time.</p>
 				</motion.div>
-
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-					{capabilities.map((cap, idx) => (
+				<div className="grid md:grid-cols-2 gap-6">
+					{features.map((f, i) => (
 						<motion.div
-							key={idx}
+							key={i}
 							initial={{ opacity: 0, y: 20 }}
 							whileInView={{ opacity: 1, y: 0 }}
 							viewport={{ once: true }}
-							transition={{ duration: 0.5, delay: idx * 0.05 }}
+							transition={{ duration: 0.5, delay: i * 0.05 }}
 						>
-							<SolutionCard {...cap} />
+							<FeatureCard title={f.title} description={f.description} icon={f.icon} color={f.color} />
 						</motion.div>
 					))}
 				</div>
@@ -506,7 +425,7 @@ const UseCases = () => (
 		<div className="max-w-7xl mx-auto px-6">
 			<div className="grid md:grid-cols-2 gap-16 items-center">
 				<div>
-					<Badge text="Case Study" color="blue" />
+					<Badge text="Application" color="purple" />
 					<motion.h2
 						initial={{ opacity: 0, y: 20 }}
 						whileInView={{ opacity: 1, y: 0 }}
@@ -514,7 +433,7 @@ const UseCases = () => (
 						transition={{ duration: 0.5 }}
 						className="text-3xl md:text-5xl font-medium text-white mb-6 tracking-tight"
 					>
-						Customer Support Swarms
+						Autonomous Coding Agent
 					</motion.h2>
 					<motion.p
 						initial={{ opacity: 0, y: 20 }}
@@ -523,10 +442,14 @@ const UseCases = () => (
 						transition={{ duration: 0.5, delay: 0.1 }}
 						className="text-lg text-zinc-400 mb-8 leading-relaxed"
 					>
-						Deploy a dedicated Actor for every single active support ticket.
+						Enable agents to operate directly on codebases with real-time feedback loops and durable process context.
 					</motion.p>
 					<ul className="space-y-4">
-						{["Isolation: One crashed agent doesn't affect others", "Context: Full ticket history in memory (up to 128k tokens)", "Handoff: Transfer actor state to a human instantly"].map((item, i) => (
+						{[
+							"Real-time Monitoring: Stream shell outputs and linter results directly to the user interface.",
+							"Durable Tool Loops: Agents can execute complex bash scripts and resume if the task is interrupted.",
+							"Context Retention: Long-term memory of project structure, preventing repetitive discovery steps.",
+						].map((item, i) => (
 							<motion.li
 								key={i}
 								initial={{ opacity: 0, x: -20 }}
@@ -535,8 +458,8 @@ const UseCases = () => (
 								transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
 								className="flex items-center gap-3 text-zinc-300"
 							>
-								<div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center">
-									<Check className="w-3 h-3 text-blue-400" />
+								<div className="w-5 h-5 rounded-full bg-purple-500/20 flex items-center justify-center">
+									<Check className="w-3 h-3 text-purple-400" />
 								</div>
 								{item}
 							</motion.li>
@@ -550,27 +473,34 @@ const UseCases = () => (
 					transition={{ duration: 0.5 }}
 					className="relative"
 				>
-					<div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-transparent rounded-2xl blur-2xl" />
+					<div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-transparent rounded-2xl blur-2xl" />
 					<div className="relative rounded-2xl border border-white/10 bg-zinc-900 p-6 shadow-2xl">
 						<div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
 							<div className="flex items-center gap-3">
-								<div className="w-8 h-8 rounded bg-blue-500/20 flex items-center justify-center">
-									<Bot className="w-5 h-5 text-blue-400" />
+								<div className="w-8 h-8 rounded bg-purple-500/20 flex items-center justify-center">
+									<FileCode className="w-5 h-5 text-purple-400" />
 								</div>
 								<div>
-									<div className="text-sm font-medium text-white">Ticket #9402</div>
-									<div className="text-xs text-zinc-500">Agent: Active</div>
+									<div className="text-sm font-medium text-white">Task: Fix CVE-2024-81</div>
+									<div className="text-xs text-zinc-500">Sub-processes: 2</div>
 								</div>
 							</div>
-							<div className="px-2 py-1 rounded bg-green-500/10 text-green-400 text-xs border border-green-500/20">Online</div>
+							<div className="px-2 py-1 rounded bg-blue-500/10 text-blue-400 text-xs border border-blue-500/20 tracking-widest font-medium">MONITORING</div>
 						</div>
 						<div className="space-y-4 text-sm font-mono">
-							<div className="p-3 rounded bg-zinc-950 border border-white/5 text-zinc-400">Analysing user request... accessing database...</div>
-							<div className="p-3 rounded bg-blue-900/20 border border-blue-500/30 text-blue-200">Found 3 matching orders. Asking clarification...</div>
-							<div className="flex gap-2">
-								<div className="h-2 w-2 rounded-full bg-blue-500 animate-bounce" />
-								<div className="h-2 w-2 rounded-full bg-blue-500 animate-bounce delay-75" />
-								<div className="h-2 w-2 rounded-full bg-blue-500 animate-bounce delay-150" />
+							<div className="p-3 rounded bg-zinc-950 border border-white/5 text-zinc-400 flex flex-col gap-2">
+								<div className="flex justify-between">
+									<span className="text-zinc-500 text-xs">SHELL</span>
+									<span className="text-green-400 text-[10px]">REAL-TIME</span>
+								</div>
+								<div className="text-[10px] opacity-70">
+									$ npm test --grep security-patch <br/>
+									<span className="text-green-500">✓ Patch verified (12 tests passed)</span>
+								</div>
+							</div>
+							<div className="p-3 rounded bg-zinc-950 border border-white/5 text-zinc-400 flex justify-between group cursor-default">
+								<span>Linter</span>
+								<span className="text-purple-400 group-hover:text-purple-300 text-[10px]">Waiting...</span>
 							</div>
 						</div>
 					</div>
@@ -580,90 +510,8 @@ const UseCases = () => (
 	</section>
 );
 
-const OrchestrationSection = () => {
-	return (
-		<section className="py-24 bg-zinc-900/20 border-t border-white/5 relative overflow-hidden">
-			<div className="max-w-7xl mx-auto px-6">
-				<div className="flex flex-col lg:flex-row gap-16 items-center">
-					<div className="flex-1 max-w-xl order-2 lg:order-1">
-						<div className="relative">
-							<div className="absolute -inset-1 bg-gradient-to-br from-orange-500/20 to-purple-500/20 rounded-xl blur-xl opacity-40" />
-							<CodeBlock
-								fileName="orchestrator.ts"
-								code={`import { actor } from "rivetkit";
-
-export const manager = actor({
-  state: { subtasks: [] },
-  actions: {
-    runWorkflow: async (c, goal) => {
-      // 1. Spawn specialized workers
-      const researcher = await c.spawn(researchAgent);
-      const coder = await c.spawn(codingAgent);
-
-      // 2. Parallel execution (RPC)
-      const [context, code] = await Promise.all([
-         researcher.rpc.gatherInfo(goal),
-         coder.rpc.generate(goal)
-      ]);
-
-      // 3. Synthesize results
-      return { context, code, status: 'complete' };
-    }
-  }
-});`}
-							/>
-						</div>
-					</div>
-					<div className="flex-1 order-1 lg:order-2">
-						<Badge text="Multi-Agent Systems" color="orange" />
-						<motion.h2
-							initial={{ opacity: 0, y: 20 }}
-							whileInView={{ opacity: 1, y: 0 }}
-							viewport={{ once: true }}
-							transition={{ duration: 0.5 }}
-							className="text-3xl md:text-5xl font-medium text-white mb-6 tracking-tight"
-						>
-							Orchestrate <br />
-							<span className="text-orange-400">Agent Swarms.</span>
-						</motion.h2>
-						<motion.p
-							initial={{ opacity: 0, y: 20 }}
-							whileInView={{ opacity: 1, y: 0 }}
-							viewport={{ once: true }}
-							transition={{ duration: 0.5, delay: 0.1 }}
-							className="text-lg text-zinc-400 leading-relaxed mb-8"
-						>
-							Don't stop at one. Build hierarchical trees of Actors where managers delegate tasks to specialized workers. Rivet handles the supervision, networking, and message passing between them automatically.
-						</motion.p>
-						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-							{[
-								{ title: "Parallel Processing", desc: "Run 100 research agents at once." },
-								{ title: "Supervision Trees", desc: "Restart workers if they hallucinate or crash." },
-								{ title: "Shared State", desc: "Pass context references instantly between actors." },
-								{ title: "Event Bus", desc: "Pub/Sub messaging between swarm members." },
-							].map((item, i) => (
-								<motion.div
-									key={i}
-									initial={{ opacity: 0, y: 20 }}
-									whileInView={{ opacity: 1, y: 0 }}
-									viewport={{ once: true }}
-									transition={{ duration: 0.5, delay: 0.2 + i * 0.05 }}
-									className="p-4 rounded-xl border border-white/5 bg-black/40 hover:bg-white/[0.02] hover:border-white/10 transition-all"
-								>
-									<h4 className="text-white font-medium text-sm mb-1">{item.title}</h4>
-									<p className="text-zinc-500 text-xs">{item.desc}</p>
-								</motion.div>
-							))}
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-	);
-};
-
 const Ecosystem = () => (
-	<section className="py-24 bg-zinc-900/20 border-t border-white/5 relative overflow-hidden">
+	<section className="py-24 bg-black border-t border-white/5 relative overflow-hidden">
 		<div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
 			<motion.h2
 				initial={{ opacity: 0, y: 20 }}
@@ -672,10 +520,10 @@ const Ecosystem = () => (
 				transition={{ duration: 0.5 }}
 				className="text-3xl md:text-5xl font-medium text-white mb-12 tracking-tight"
 			>
-				Works with your stack
+				Integrates with
 			</motion.h2>
 			<div className="flex flex-wrap justify-center gap-4">
-				{["LangChain", "LlamaIndex", "Vercel AI SDK", "OpenAI", "Anthropic", "HuggingFace"].map((tech, i) => (
+				{["LangChain", "LlamaIndex", "Vercel AI SDK", "OpenAI", "Anthropic", "Hugging Face"].map((tech, i) => (
 					<motion.div
 						key={tech}
 						initial={{ opacity: 0, y: 20 }}
@@ -697,10 +545,9 @@ export default function AgentsPage() {
 		<div className="min-h-screen bg-black text-zinc-300 font-sans selection:bg-purple-500/30 selection:text-purple-200">
 			<main>
 				<Hero />
-				<MemoryArchitecture />
-				<AgentCapabilities />
+				<AgentArchitecture />
+				<AgentFeatures />
 				<UseCases />
-				<OrchestrationSection />
 				<Ecosystem />
 
 				{/* CTA Section */}
@@ -713,7 +560,7 @@ export default function AgentsPage() {
 							transition={{ duration: 0.5 }}
 							className="text-4xl md:text-5xl font-medium text-white mb-6 tracking-tight"
 						>
-							Stop building generic bots.
+							Build smarter agents.
 						</motion.h2>
 						<motion.p
 							initial={{ opacity: 0, y: 20 }}
@@ -722,7 +569,7 @@ export default function AgentsPage() {
 							transition={{ duration: 0.5, delay: 0.1 }}
 							className="text-lg text-zinc-400 mb-10 leading-relaxed"
 						>
-							Start building stateful, durable, intelligent agents that actually work.
+							Give your AI the stateful foundation it needs to actually solve complex problems.
 						</motion.p>
 						<motion.div
 							initial={{ opacity: 0, y: 20 }}
@@ -732,7 +579,7 @@ export default function AgentsPage() {
 							className="flex flex-col sm:flex-row items-center justify-center gap-4"
 						>
 							<button className="font-v2 subpixel-antialiased inline-flex items-center justify-center whitespace-nowrap rounded-md border border-white/10 bg-white px-4 py-2 text-sm text-black shadow-sm hover:bg-zinc-200 transition-colors">
-								Start Building Now
+								Start Building
 							</button>
 							<button className="font-v2 subpixel-antialiased inline-flex items-center justify-center whitespace-nowrap rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white shadow-sm hover:border-white/20 transition-colors">
 								Read the Docs
@@ -744,4 +591,3 @@ export default function AgentsPage() {
 		</div>
 	);
 }
-
