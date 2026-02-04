@@ -34,7 +34,7 @@ type ToServerBody union {
 	PatchStateRequest |
 	StateRequest |
 	ConnectionsRequest |
-	ActionRequest | 
+	ActionRequest |
 	EventsRequest |
 	ClearEventsRequest |
 	RpcsListRequest

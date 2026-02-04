@@ -81,4 +81,3 @@ type HttpResolveRequest void
 type HttpResolveResponse struct {
 	actorId: str
 }
-
