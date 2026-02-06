@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SqliteVfs, type KvVfsOptions } from "../src/index";
+import { createSqliteVfs } from "../src/backend";
+import type { KvVfsOptions } from "@rivetkit/sqlite-vfs";
 
 function keyToString(key: Uint8Array): string {
 	return Buffer.from(key).toString("hex");
@@ -39,7 +40,7 @@ describe("sqlite-vfs", () => {
 	it("persists data across VFS instances", async () => {
 		const kvStore = createKvStore();
 
-		const vfs = new SqliteVfs();
+		const vfs = await createSqliteVfs();
 		const db = await vfs.open("actor-1", kvStore);
 		await db.exec(
 			"CREATE TABLE IF NOT EXISTS test_data (id INTEGER PRIMARY KEY AUTOINCREMENT, value TEXT NOT NULL)",
@@ -48,7 +49,7 @@ describe("sqlite-vfs", () => {
 		await db.exec("INSERT INTO test_data (value) VALUES ('beta')");
 		await db.close();
 
-		const vfsReloaded = new SqliteVfs();
+		const vfsReloaded = await createSqliteVfs();
 		const dbReloaded = await vfsReloaded.open("actor-1", kvStore);
 
 		const values: string[] = [];
