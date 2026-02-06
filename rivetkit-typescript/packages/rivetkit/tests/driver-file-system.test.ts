@@ -14,9 +14,9 @@ runDriverTests({
 			join(__dirname, "../fixtures/driver-test-suite/registry.ts"),
 			async () => {
 				return {
-					driver: await createFileSystemOrMemoryDriver(
+					driver: createFileSystemOrMemoryDriver(
 						true,
-						`/tmp/test-${crypto.randomUUID()}`,
+						{ path: `/tmp/test-${crypto.randomUUID()}` },
 					),
 				};
 			},
