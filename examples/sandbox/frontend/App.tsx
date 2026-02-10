@@ -1,5 +1,19 @@
 import { createRivetKit } from "@rivetkit/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import mermaid from "mermaid";
+import { Highlight, themes } from "prism-react-renderer";
+import {
+	Code,
+	Compass,
+	Database,
+	FlaskConical,
+	GitBranch,
+	Globe,
+	List,
+	Network,
+	Radio,
+	RefreshCw,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { registry } from "../src/actors.ts";
 import {
 	ACTION_TEMPLATES,
@@ -8,6 +22,54 @@ import {
 	PAGE_INDEX,
 	type PageConfig,
 } from "./page-data.ts";
+
+type ActorName = (typeof registry)["config"]["use"] extends Record<infer K, unknown> ? K & string : never;
+
+const GROUP_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
+	compass: Compass,
+	code: Code,
+	database: Database,
+	radio: Radio,
+	globe: Globe,
+	"refresh-cw": RefreshCw,
+	list: List,
+	"git-branch": GitBranch,
+	network: Network,
+	"flask-conical": FlaskConical,
+};
+
+mermaid.initialize({
+	startOnLoad: false,
+	theme: "dark",
+	themeVariables: {
+		darkMode: true,
+		background: "#0a0a0a",
+		primaryColor: "#1c1c1e",
+		primaryTextColor: "#ffffff",
+		primaryBorderColor: "#3a3a3c",
+		lineColor: "#3a3a3c",
+		secondaryColor: "#2c2c2e",
+		tertiaryColor: "#0f0f0f",
+		fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif",
+		fontSize: "13px",
+	},
+});
+
+function MermaidDiagram({ chart }: { chart: string }) {
+	const ref = useRef<HTMLDivElement>(null);
+	const [svg, setSvg] = useState("");
+
+	useEffect(() => {
+		let cancelled = false;
+		const id = `mermaid-${Math.random().toString(36).slice(2)}`;
+		mermaid.render(id, chart).then(({ svg: renderedSvg }) => {
+			if (!cancelled) setSvg(renderedSvg);
+		});
+		return () => { cancelled = true; };
+	}, [chart]);
+
+	return <div ref={ref} className="mermaid-diagram" dangerouslySetInnerHTML={{ __html: svg }} />;
+}
 
 const { useActor } = createRivetKit<typeof registry>(
 	`${location.origin}/api/rivet`,
@@ -64,6 +126,13 @@ function formatActorName(name: string) {
 		.replace(/^\w/, (char) => char.toUpperCase());
 }
 
+function getStateAction(actorName: string): string | undefined {
+	const templates = ACTION_TEMPLATES[actorName] ?? [];
+	return templates.find(t => t.args.length === 0)?.action;
+}
+
+// ── Main App ──────────────────────────────────────
+
 export function App() {
 	const [activePageId, setActivePageId] = usePersistedState(
 		"sandbox:page",
@@ -102,9 +171,14 @@ export function App() {
 					</select>
 				</div>
 
-				{PAGE_GROUPS.map((group) => (
+				{PAGE_GROUPS.map((group) => {
+					const Icon = GROUP_ICONS[group.icon];
+					return (
 					<div className="nav-group" key={group.id}>
-						<div className="nav-group-title">{group.title}</div>
+						<div className="nav-group-title">
+							{Icon && <Icon size={14} />}
+							{group.title}
+						</div>
 						{group.pages.map((page) => (
 							<button
 								key={page.id}
@@ -116,61 +190,502 @@ export function App() {
 							</button>
 						))}
 					</div>
-				))}
+					);
+				})}
 			</aside>
 
 			<main className="content">
 				<header className="page-header">
 					<h2 className="page-title">{activePage.title}</h2>
 					<p className="page-description">{activePage.description}</p>
-					{activePage.docs.length > 0 && (
-						<div className="doc-links">
-							{activePage.docs.map((doc) => (
-								<a
-									key={doc.href}
-									className="doc-link"
-									href={doc.href}
-									target="_blank"
-									rel="noreferrer"
-								>
-									{doc.label}
-								</a>
-							))}
-						</div>
-					)}
 				</header>
 
-				<InteractivePanel page={activePage} />
-
-				<section className="card">
-					<div>
-						<h3 className="card-title">Code Snippet</h3>
-						<p className="card-subtitle">
-							Use this snippet as a starting point for the actor
-							features in this page.
-						</p>
-					</div>
-					<pre className="code-block">{activePage.snippet}</pre>
-				</section>
+				{activePage.id === "welcome" ? (
+					<WelcomePanel />
+				) : (
+					<DemoPanel page={activePage} />
+				)}
 			</main>
 		</div>
 	);
 }
 
-function InteractivePanel({ page }: { page: PageConfig }) {
+// ── Demo Panel Router ─────────────────────────────
+
+function DemoPanel({ page }: { page: PageConfig }) {
+	if (page.demo === "diagram") {
+		return <DiagramPanel page={page} />;
+	}
 	if (page.actors.length === 0) {
 		return <ConfigPlayground />;
 	}
-
 	if (page.demo === "raw-http") {
 		return <RawHttpPanel page={page} />;
 	}
-
 	if (page.demo === "raw-websocket") {
 		return <RawWebSocketPanel page={page} />;
 	}
+	return <ActorDemoPanel page={page} />;
+}
 
-	return <ActionPanel page={page} />;
+// ── Actor Demo Panel (tabs + view + code) ─────────
+
+function ActorDemoPanel({ page }: { page: PageConfig }) {
+	const [selectedIdx, setSelectedIdx] = useState(0);
+
+	useEffect(() => { setSelectedIdx(0); }, [page.id]);
+
+	const actorName = page.actors[selectedIdx] ?? page.actors[0];
+
+	return (
+		<div className="demo-container">
+			{page.actors.length > 1 && (
+				<div className="actor-tabs">
+					{page.actors.map((name, idx) => (
+						<button
+							key={name}
+							className={`actor-tab ${idx === selectedIdx ? "active" : ""}`}
+							onClick={() => setSelectedIdx(idx)}
+							type="button"
+						>
+							{formatActorName(name)}
+						</button>
+					))}
+				</div>
+			)}
+
+			<ActorView
+				key={`${page.id}-${actorName}`}
+				actorName={actorName}
+				page={page}
+			/>
+
+			<div className="demo-code-bottom">
+				<div className="demo-code-label">
+					<span className="section-label">Source</span>
+				</div>
+				<CodeBlock code={page.snippet} />
+			</div>
+		</div>
+	);
+}
+
+// ── Actor View (two-column: controls | inspector) ─
+
+function ActorView({ actorName, page }: { actorName: string; page: PageConfig }) {
+	const [keyInput, setKeyInput] = usePersistedState(
+		`sandbox:${page.id}:${actorName}:key`,
+		`demo-${page.id}`,
+	);
+	const [paramsInput, setParamsInput] = usePersistedState(
+		`sandbox:${page.id}:${actorName}:params`,
+		"{}",
+	);
+	const [createInput, setCreateInput] = usePersistedState(
+		`sandbox:${page.id}:${actorName}:input`,
+		"{}",
+	);
+
+	const parsedKey = useMemo(() => parseKey(keyInput), [keyInput]);
+	const parsedParams = useMemo(
+		() => parseJson<Record<string, string>>(paramsInput),
+		[paramsInput],
+	);
+	const parsedInput = useMemo(
+		() => parseJson<unknown>(createInput),
+		[createInput],
+	);
+
+	const resolvedParams =
+		parsedParams.ok && paramsInput.trim() !== "{}"
+			? parsedParams.value
+			: undefined;
+	const resolvedInput =
+		parsedInput.ok && createInput.trim() !== "{}"
+			? parsedInput.value
+			: undefined;
+
+	const actor = useActor({
+		name: actorName as ActorName,
+		key: parsedKey.ok ? parsedKey.value : "demo",
+		params: resolvedParams,
+		createWithInput: resolvedInput,
+	});
+
+	const templates = ACTION_TEMPLATES[actorName] ?? [];
+	const stateAction = getStateAction(actorName);
+
+	const [stateRefreshCounter, setStateRefreshCounter] = useState(0);
+	const triggerStateRefresh = useCallback(
+		() => setStateRefreshCounter(c => c + 1),
+		[],
+	);
+
+	return (
+		<div className="actor-view">
+			<div className="actor-view-header">
+				<div className="actor-view-title-row">
+					{page.actors.length === 1 && (
+						<span className="actor-name">{formatActorName(actorName)}</span>
+					)}
+					<div className="status-pill">
+						<span
+							className={`status-dot ${
+								actor.connStatus === "connected"
+									? "connected"
+									: actor.error
+										? "error"
+										: ""
+							}`}
+						/>
+						<span>{actor.connStatus ?? "idle"}</span>
+					</div>
+				</div>
+				<div className="connection-fields-compact">
+					<div className="field-compact">
+						<label>Key</label>
+						<input
+							value={keyInput}
+							onChange={(e) => setKeyInput(e.target.value)}
+							placeholder="demo"
+						/>
+					</div>
+					<div className="field-compact">
+						<label>Params</label>
+						<input
+							value={paramsInput}
+							onChange={(e) => setParamsInput(e.target.value)}
+							placeholder="{}"
+						/>
+					</div>
+					<div className="field-compact">
+						<label>Input</label>
+						<input
+							value={createInput}
+							onChange={(e) => setCreateInput(e.target.value)}
+							placeholder="{}"
+						/>
+					</div>
+				</div>
+			</div>
+
+			<div className="actor-columns">
+				<div className="actor-controls">
+					<div className="panel-label">Actions</div>
+					<ActionRunner
+						actor={actor}
+						templates={templates}
+						onActionComplete={triggerStateRefresh}
+					/>
+				</div>
+
+				<div className="actor-inspector">
+					{stateAction && (
+						<StatePanel
+							actor={actor}
+							stateAction={stateAction}
+							refreshTrigger={stateRefreshCounter}
+						/>
+					)}
+					<EventsPanel actor={actor} />
+				</div>
+			</div>
+		</div>
+	);
+}
+
+// ── State Panel ───────────────────────────────────
+
+function StatePanel({
+	actor,
+	stateAction,
+	refreshTrigger,
+}: {
+	actor: ReturnType<typeof useActor>;
+	stateAction: string;
+	refreshTrigger: number;
+}) {
+	const [state, setState] = useState<string>("");
+	const [isRefreshing, setIsRefreshing] = useState(false);
+	const handleRef = useRef(actor.handle);
+	handleRef.current = actor.handle;
+
+	const refresh = useCallback(async () => {
+		const handle = handleRef.current;
+		if (!handle) return;
+		setIsRefreshing(true);
+		try {
+			const result = await handle.action({
+				name: stateAction,
+				args: [],
+			});
+			setState(formatJson(result));
+		} catch (err) {
+			setState(`Error: ${err instanceof Error ? err.message : String(err)}`);
+		} finally {
+			setIsRefreshing(false);
+		}
+	}, [stateAction]);
+
+	useEffect(() => {
+		if (actor.connStatus === "connected") {
+			refresh();
+		}
+	}, [actor.connStatus, refresh]);
+
+	useEffect(() => {
+		if (refreshTrigger > 0) {
+			refresh();
+		}
+	}, [refreshTrigger, refresh]);
+
+	return (
+		<div className="inspector-section">
+			<div className="inspector-section-header">
+				<span className="inspector-label">State</span>
+				<button
+					className="inspector-action-btn"
+					onClick={refresh}
+					disabled={!actor.handle || isRefreshing}
+					type="button"
+					title="Refresh state"
+				>
+					{isRefreshing ? "\u00b7\u00b7\u00b7" : "\u21bb"}
+				</button>
+			</div>
+			<div className="state-display">
+				{actor.connStatus !== "connected"
+					? "Connecting\u2026"
+					: state || "Loading\u2026"}
+			</div>
+		</div>
+	);
+}
+
+// ── Events Panel ──────────────────────────────────
+
+function EventsPanel({ actor }: { actor: ReturnType<typeof useActor> }) {
+	const [eventName, setEventName] = useState("");
+	const [events, setEvents] = useState<Array<{ time: string; data: string }>>([]);
+
+	useEffect(() => {
+		if (!eventName.trim() || !actor.connection) return;
+
+		const stop = actor.connection.on(eventName, (...args: unknown[]) => {
+			const now = new Date();
+			const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+				.map(n => n.toString().padStart(2, "0"))
+				.join(":");
+			setEvents((prev) => [
+				{ time, data: formatJson(args.length === 1 ? args[0] : args) },
+				...prev.slice(0, 49),
+			]);
+		});
+
+		return () => { stop(); };
+	}, [actor.connection, eventName]);
+
+	return (
+		<div className="inspector-section">
+			<div className="inspector-section-header">
+				<span className="inspector-label">Events</span>
+				<div className="inspector-controls">
+					<input
+						value={eventName}
+						onChange={(e) => setEventName(e.target.value)}
+						placeholder="event name"
+						className="inspector-input"
+					/>
+					{events.length > 0 && (
+						<button
+							className="inspector-action-btn"
+							onClick={() => setEvents([])}
+							type="button"
+						>
+							Clear
+						</button>
+					)}
+				</div>
+			</div>
+			<div className="events-display">
+				{events.length === 0 ? (
+					<div className="inspector-empty">
+						{eventName
+							? "Waiting for events\u2026"
+							: "Enter an event name to listen"}
+					</div>
+				) : (
+					events.map((entry, i) => (
+						<div className="event-row" key={i}>
+							<span className="event-time">{entry.time}</span>
+							<span className="event-data">{entry.data}</span>
+						</div>
+					))
+				)}
+			</div>
+		</div>
+	);
+}
+
+// ── Code Block ────────────────────────────────────
+
+function CodeBlock({ code }: { code: string }) {
+	return (
+		<Highlight theme={themes.oneDark} code={code} language="tsx">
+			{({ tokens, getLineProps, getTokenProps }) => (
+				<pre className="code-block">
+					{tokens.map((line, i) => (
+						<div key={i} {...getLineProps({ line })}>
+							{line.map((token, key) => (
+								<span key={key} {...getTokenProps({ token })} />
+							))}
+						</div>
+					))}
+				</pre>
+			)}
+		</Highlight>
+	);
+}
+
+// ── Action Runner ─────────────────────────────────
+
+function ActionRunner({
+	actor,
+	templates,
+	onActionComplete,
+}: {
+	actor: ReturnType<typeof useActor>;
+	templates: ActionTemplate[];
+	onActionComplete?: () => void;
+}) {
+	const [selectedIdx, setSelectedIdx] = useState(0);
+	const selectedTemplate = templates[selectedIdx];
+	const [argsInput, setArgsInput] = useState(
+		selectedTemplate ? JSON.stringify(selectedTemplate.args) : "[]",
+	);
+	const [result, setResult] = useState<string>("");
+	const [error, setError] = useState<string>("");
+	const [isRunning, setIsRunning] = useState(false);
+
+	useEffect(() => {
+		setSelectedIdx(0);
+		if (templates[0]) {
+			setArgsInput(JSON.stringify(templates[0].args));
+		} else {
+			setArgsInput("[]");
+		}
+	}, [templates]);
+
+	const selectTemplate = (idx: number) => {
+		setSelectedIdx(idx);
+		setArgsInput(JSON.stringify(templates[idx].args));
+		setResult("");
+		setError("");
+	};
+
+	const parsedArgs = useMemo(
+		() => parseJson<unknown[]>(argsInput),
+		[argsInput],
+	);
+
+	const runAction = async () => {
+		setError("");
+		setResult("");
+		const actionName = selectedTemplate?.action;
+		if (!actor.handle) {
+			setError("Actor handle is not ready.");
+			return;
+		}
+		if (!actionName) {
+			setError("Select an action to run.");
+			return;
+		}
+		if (!parsedArgs.ok) {
+			setError(parsedArgs.error);
+			return;
+		}
+
+		setIsRunning(true);
+		try {
+			const response = await actor.handle.action({
+				name: actionName,
+				args: parsedArgs.value,
+			});
+			setResult(formatJson(response));
+			onActionComplete?.();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : String(err));
+		} finally {
+			setIsRunning(false);
+		}
+	};
+
+	if (templates.length === 0) {
+		return <div className="no-actions">No actions available for this actor.</div>;
+	}
+
+	return (
+		<div className="action-runner">
+			<div className="segmented-control">
+				{templates.map((template, idx) => (
+					<button
+						key={template.label}
+						className={`segment ${idx === selectedIdx ? "active" : ""}`}
+						onClick={() => selectTemplate(idx)}
+						type="button"
+					>
+						{template.label}
+					</button>
+				))}
+			</div>
+
+			<div className="action-body">
+				<div className="action-input-row">
+					<input
+						value={argsInput}
+						onChange={(event) => setArgsInput(event.target.value)}
+						placeholder="[]"
+						className="action-args-input"
+					/>
+					<button
+						className="primary"
+						onClick={runAction}
+						disabled={!actor.handle || isRunning}
+						type="button"
+					>
+						{isRunning ? "\u00b7\u00b7\u00b7" : "Run"}
+					</button>
+				</div>
+				{!parsedArgs.ok && <div className="notice">{parsedArgs.error}</div>}
+				{error && <div className="notice">{error}</div>}
+				{result && <pre className="action-result">{result}</pre>}
+			</div>
+		</div>
+	);
+}
+
+// ── Welcome / Diagram / Config ────────────────────
+
+function WelcomePanel() {
+	return (
+		<section className="card">
+			<p className="card-subtitle">
+				This sandbox lets you interact with every Rivet Actor feature
+				in one place. Pick a topic from the sidebar to connect to
+				live actors, invoke actions, and observe events in real time.
+			</p>
+		</section>
+	);
+}
+
+function DiagramPanel({ page }: { page: PageConfig }) {
+	if (!page.diagram) return null;
+
+	return (
+		<section className="card">
+			<MermaidDiagram chart={page.diagram} />
+		</section>
+	);
 }
 
 function ConfigPlayground() {
@@ -208,353 +723,7 @@ function ConfigPlayground() {
 	);
 }
 
-function ActionPanel({ page }: { page: PageConfig }) {
-	const [selectedActor, setSelectedActor] = useState(page.actors[0] ?? "");
-
-	useEffect(() => {
-		setSelectedActor(page.actors[0] ?? "");
-	}, [page.id, page.actors]);
-
-	const [keyInput, setKeyInput] = usePersistedState(
-		`sandbox:${page.id}:key`,
-		`demo-${page.id}`,
-	);
-	const [paramsInput, setParamsInput] = usePersistedState(
-		`sandbox:${page.id}:params`,
-		"{}",
-	);
-	const [createInput, setCreateInput] = usePersistedState(
-		`sandbox:${page.id}:input`,
-		"{}",
-	);
-
-	const parsedKey = useMemo(() => parseKey(keyInput), [keyInput]);
-	const parsedParams = useMemo(
-		() => parseJson<Record<string, string>>(paramsInput),
-		[paramsInput],
-	);
-	const parsedInput = useMemo(
-		() => parseJson<unknown>(createInput),
-		[createInput],
-	);
-
-	const resolvedParams =
-		parsedParams.ok && paramsInput.trim() !== "{}"
-			? parsedParams.value
-			: undefined;
-	const resolvedInput =
-		parsedInput.ok && createInput.trim() !== "{}"
-			? parsedInput.value
-			: undefined;
-
-	const actor = useActor({
-		name: selectedActor as keyof typeof registry,
-		key: parsedKey.ok ? parsedKey.value : "demo",
-		params: resolvedParams,
-		createWithInput: resolvedInput,
-	});
-
-	const templates = ACTION_TEMPLATES[selectedActor] ?? [];
-
-	return (
-		<section className="card">
-			<div>
-				<h3 className="card-title">Interactive Demo</h3>
-				<p className="card-subtitle">
-					Connect to an actor and invoke actions with custom payloads.
-				</p>
-			</div>
-			<div className="demo-grid">
-				<div className="form-row">
-					<label htmlFor="actor-select">Actor</label>
-					<select
-						id="actor-select"
-						value={selectedActor}
-						onChange={(event) =>
-							setSelectedActor(event.target.value)
-						}
-					>
-						{page.actors.map((actorName) => (
-							<option key={actorName} value={actorName}>
-								{formatActorName(actorName)}
-							</option>
-						))}
-					</select>
-				</div>
-				<div className="form-row">
-					<label htmlFor="actor-key">Actor Key</label>
-					<input
-						id="actor-key"
-						value={keyInput}
-						onChange={(event) => setKeyInput(event.target.value)}
-						placeholder='"demo" or ["team", "alpha"]'
-					/>
-					{!parsedKey.ok && (
-						<div className="notice">
-							Key JSON error: {parsedKey.error}
-						</div>
-					)}
-				</div>
-				<div className="form-row">
-					<label htmlFor="actor-params">
-						Connection Params (JSON)
-					</label>
-					<textarea
-						id="actor-params"
-						value={paramsInput}
-						onChange={(event) => setParamsInput(event.target.value)}
-					/>
-					{!parsedParams.ok && (
-						<div className="notice">
-							Params JSON error: {parsedParams.error}
-						</div>
-					)}
-				</div>
-				<div className="form-row">
-					<label htmlFor="actor-input">Create Input (JSON)</label>
-					<textarea
-						id="actor-input"
-						value={createInput}
-						onChange={(event) => setCreateInput(event.target.value)}
-					/>
-					{!parsedInput.ok && (
-						<div className="notice">
-							Input JSON error: {parsedInput.error}
-						</div>
-					)}
-				</div>
-			</div>
-
-			<div className="status-pill">
-				<span
-					className={`status-dot ${
-						actor.connStatus === "connected"
-							? "connected"
-							: actor.error
-								? "error"
-								: ""
-					}`}
-				/>
-				<span>{actor.connStatus ?? "idle"}</span>
-			</div>
-
-			<ActionRunner actor={actor} templates={templates} />
-			<EventListener actor={actor} />
-		</section>
-	);
-}
-
-function ActionRunner({
-	actor,
-	templates,
-}: {
-	actor: ReturnType<typeof useActor>;
-	templates: ActionTemplate[];
-}) {
-	const initialTemplate = templates[0];
-	const [actionName, setActionName] = useState(initialTemplate?.action ?? "");
-	const [argsInput, setArgsInput] = useState(
-		initialTemplate ? formatJson(initialTemplate.args) : "[]",
-	);
-	const [result, setResult] = useState<string>("");
-	const [error, setError] = useState<string>("");
-	const [isRunning, setIsRunning] = useState(false);
-
-	useEffect(() => {
-		if (!initialTemplate) {
-			setActionName("");
-			setArgsInput("[]");
-			return;
-		}
-		setActionName(initialTemplate.action);
-		setArgsInput(formatJson(initialTemplate.args));
-	}, [initialTemplate]);
-
-	const parsedArgs = useMemo(
-		() => parseJson<unknown[]>(argsInput),
-		[argsInput],
-	);
-
-	const runAction = async () => {
-		setError("");
-		setResult("");
-		if (!actor.handle) {
-			setError("Actor handle is not ready.");
-			return;
-		}
-		if (!actionName.trim()) {
-			setError("Enter an action name to run.");
-			return;
-		}
-		if (!parsedArgs.ok) {
-			setError(parsedArgs.error);
-			return;
-		}
-
-		setIsRunning(true);
-		try {
-			const response = await actor.handle.action({
-				name: actionName,
-				args: parsedArgs.value,
-			});
-			setResult(formatJson(response));
-		} catch (err) {
-			setError(err instanceof Error ? err.message : String(err));
-		} finally {
-			setIsRunning(false);
-		}
-	};
-
-	const applyTemplate = (template: ActionTemplate) => {
-		setActionName(template.action);
-		setArgsInput(formatJson(template.args));
-	};
-
-	return (
-		<div className="card">
-			<div>
-				<h4 className="card-title">Actions</h4>
-				<p className="card-subtitle">
-					Call an action by name and pass JSON arguments.
-				</p>
-			</div>
-			{templates.length > 0 && (
-				<div className="button-row">
-					{templates.map((template) => (
-						<button
-							key={template.label}
-							onClick={() => applyTemplate(template)}
-							className="secondary"
-							type="button"
-						>
-							{template.label}
-						</button>
-					))}
-				</div>
-			)}
-			<div className="demo-grid">
-				<div className="form-row">
-					<label htmlFor="action-name">Action Name</label>
-					<input
-						id="action-name"
-						value={actionName}
-						onChange={(event) => setActionName(event.target.value)}
-						placeholder="increment"
-					/>
-				</div>
-				<div className="form-row">
-					<label htmlFor="action-args">Args (JSON array)</label>
-					<textarea
-						id="action-args"
-						value={argsInput}
-						onChange={(event) => setArgsInput(event.target.value)}
-					/>
-					{!parsedArgs.ok && (
-						<div className="notice">
-							Args JSON error: {parsedArgs.error}
-						</div>
-					)}
-				</div>
-			</div>
-			<div className="button-row">
-				<button
-					className="primary"
-					onClick={runAction}
-					disabled={!actor.handle || isRunning}
-					type="button"
-				>
-					{isRunning ? "Running..." : "Run Action"}
-				</button>
-				<button
-					className="secondary"
-					onClick={() => {
-						setResult("");
-						setError("");
-					}}
-					type="button"
-				>
-					Clear Output
-				</button>
-			</div>
-			{error && <div className="notice">Error: {error}</div>}
-			{result && <div className="code-block">{result}</div>}
-		</div>
-	);
-}
-
-function EventListener({ actor }: { actor: ReturnType<typeof useActor> }) {
-	const [eventName, setEventName] = useState("newCount");
-	const [isListening, setIsListening] = useState(false);
-	const [events, setEvents] = useState<string[]>([]);
-
-	useEffect(() => {
-		if (!isListening || !eventName.trim() || !actor.connection) return;
-
-		const stop = actor.connection.on(eventName, (...args: unknown[]) => {
-			setEvents((prev) => [
-				`${eventName}: ${formatJson(args.length === 1 ? args[0] : args)}`,
-				...prev,
-			]);
-		});
-
-		return () => {
-			stop();
-		};
-	}, [actor.connection, eventName, isListening]);
-
-	return (
-		<div className="card">
-			<div>
-				<h4 className="card-title">Events</h4>
-				<p className="card-subtitle">
-					Listen for broadcast events while the connection is active.
-				</p>
-			</div>
-			<div className="demo-grid">
-				<div className="form-row">
-					<label htmlFor="event-name">Event Name</label>
-					<input
-						id="event-name"
-						value={eventName}
-						onChange={(event) => setEventName(event.target.value)}
-						placeholder="newCount"
-					/>
-				</div>
-				<div className="form-row">
-					<div className="card-subtitle">Listening</div>
-					<div className="button-row">
-						<button
-							className={isListening ? "primary" : "secondary"}
-							onClick={() => setIsListening((prev) => !prev)}
-							type="button"
-						>
-							{isListening ? "Stop" : "Start"}
-						</button>
-						<button
-							className="secondary"
-							onClick={() => setEvents([])}
-							type="button"
-						>
-							Clear
-						</button>
-					</div>
-				</div>
-			</div>
-			<div className="event-log">
-				{events.length === 0
-					? "No events yet."
-					: events.map((entry, index) => (
-							<div
-								className="event-entry"
-								key={`${entry}-${index}`}
-							>
-								{entry}
-							</div>
-						))}
-			</div>
-		</div>
-	);
-}
+// ── Raw HTTP Panel ────────────────────────────────
 
 function RawHttpPanel({ page }: { page: PageConfig }) {
 	const [selectedActor, setSelectedActor] = useState(page.actors[0] ?? "");
@@ -575,7 +744,7 @@ function RawHttpPanel({ page }: { page: PageConfig }) {
 	}, [page.id, page.actors, page.rawHttpDefaults]);
 
 	const actor = useActor({
-		name: selectedActor as keyof typeof registry,
+		name: selectedActor as ActorName,
 		key: ["demo"],
 	});
 
@@ -678,6 +847,8 @@ function RawHttpPanel({ page }: { page: PageConfig }) {
 	);
 }
 
+// ── Raw WebSocket Panel ───────────────────────────
+
 function RawWebSocketPanel({ page }: { page: PageConfig }) {
 	const [selectedActor, setSelectedActor] = useState(page.actors[0] ?? "");
 	const [message, setMessage] = useState('{"type": "ping"}');
@@ -689,7 +860,7 @@ function RawWebSocketPanel({ page }: { page: PageConfig }) {
 	}, [page.id, page.actors]);
 
 	const actor = useActor({
-		name: selectedActor as keyof typeof registry,
+		name: selectedActor as ActorName,
 		key: ["demo"],
 	});
 

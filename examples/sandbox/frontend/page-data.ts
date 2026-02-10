@@ -10,7 +10,7 @@ export type ActionTemplate = {
 	description?: string;
 };
 
-export type DemoType = "actions" | "config" | "raw-http" | "raw-websocket";
+export type DemoType = "actions" | "config" | "diagram" | "raw-http" | "raw-websocket";
 
 export type PageConfig = {
 	id: string;
@@ -20,6 +20,7 @@ export type PageConfig = {
 	actors: string[];
 	snippet: string;
 	demo?: DemoType;
+	diagram?: string;
 	rawHttpDefaults?: {
 		path: string;
 		method: string;
@@ -30,6 +31,7 @@ export type PageConfig = {
 export type PageGroup = {
 	id: string;
 	title: string;
+	icon: string;
 	pages: PageConfig[];
 };
 
@@ -231,6 +233,26 @@ export const ACTION_TEMPLATES: Record<string, ActionTemplate[]> = {
 	],
 	race: [{ label: "Get Task", action: "getTask", args: [] }],
 	payment: [{ label: "Get Transaction", action: "getTransaction", args: [] }],
+	workflowHistorySimple: [
+		{ label: "Get State", action: "getState", args: [] },
+	],
+	workflowHistoryLoop: [{ label: "Get State", action: "getState", args: [] }],
+	workflowHistoryJoin: [{ label: "Get State", action: "getState", args: [] }],
+	workflowHistoryRace: [{ label: "Get State", action: "getState", args: [] }],
+	workflowHistoryFull: [
+		{ label: "Get State", action: "getState", args: [] },
+		{ label: "Seed Messages", action: "seedMessages", args: [] },
+	],
+	workflowHistoryInProgress: [
+		{ label: "Get State", action: "getState", args: [] },
+	],
+	workflowHistoryRetrying: [
+		{ label: "Get State", action: "getState", args: [] },
+		{ label: "Allow Success", action: "allowSuccess", args: [] },
+	],
+	workflowHistoryFailed: [
+		{ label: "Get State", action: "getState", args: [] },
+	],
 	inventory: [{ label: "Get Stock", action: "getStock", args: [] }],
 	checkout: [
 		{ label: "Get Summary", action: "getSummary", args: [] },
@@ -246,6 +268,7 @@ export const PAGE_GROUPS: PageGroup[] = [
 	{
 		id: "overview",
 		title: "Overview",
+		icon: "compass",
 		pages: [
 			{
 				id: "welcome",
@@ -280,22 +303,8 @@ export const PAGE_GROUPS: PageGroup[] = [
 	{
 		id: "core-api",
 		title: "Core API",
+		icon: "code",
 		pages: [
-			{
-				id: "actor-configuration",
-				title: "Actor Configuration",
-				description:
-					"Explore config fields like timeouts, memory, and runtime options.",
-				docs: [
-					{
-						label: "Actor Configuration",
-						href: "https://rivet.dev/docs/general/actor-configuration",
-					},
-				],
-				actors: [],
-				snippet: SNIPPETS.lifecycle,
-				demo: "config",
-			},
 			{
 				id: "actions",
 				title: "Actions",
@@ -318,25 +327,6 @@ export const PAGE_GROUPS: PageGroup[] = [
 					"promiseActor",
 				],
 				snippet: SNIPPETS.actions,
-			},
-			{
-				id: "types-helper-types",
-				title: "Types and Helper Types",
-				description:
-					"Reference type helpers to keep actor interfaces end-to-end typed.",
-				docs: [
-					{
-						label: "Types",
-						href: "https://rivet.dev/docs/actors/types",
-					},
-					{
-						label: "Helper Types",
-						href: "https://rivet.dev/docs/actors/helper-types",
-					},
-				],
-				actors: [],
-				snippet: SNIPPETS.actions,
-				demo: "config",
 			},
 			{
 				id: "action-timeouts",
@@ -372,26 +362,12 @@ export const PAGE_GROUPS: PageGroup[] = [
 				actors: ["errorHandlingActor"],
 				snippet: SNIPPETS.actions,
 			},
-			{
-				id: "appearance",
-				title: "Appearance",
-				description:
-					"Review actor appearance controls for dashboards and tooling.",
-				docs: [
-					{
-						label: "Appearance",
-						href: "https://rivet.dev/docs/actors/appearance",
-					},
-				],
-				actors: [],
-				snippet: SNIPPETS.registry,
-				demo: "config",
-			},
 		],
 	},
 	{
 		id: "state-storage",
 		title: "State and Storage",
+		icon: "database",
 		pages: [
 			{
 				id: "state-basics",
@@ -425,16 +401,16 @@ export const PAGE_GROUPS: PageGroup[] = [
 				id: "sharing-joining",
 				title: "Sharing and Joining State",
 				description:
-					"Coordinate shared state across actors and listeners.",
-				docs: [
-					{
-						label: "Sharing and Joining State",
-						href: "https://rivet.dev/docs/actors/sharing-and-joining-state",
-					},
-				],
+					"Multiple clients connect to the same actor instance, which acts as the single source of truth. State changes broadcast to all connected clients in real time.",
+				docs: [],
 				actors: [],
 				snippet: SNIPPETS.connections,
-				demo: "config",
+				demo: "diagram",
+				diagram: `graph LR
+    A[Client A] -->|mutate| C[Actor<br/>state: &#123;...&#125;]
+    B[Client B] -->|mutate| C
+    C -->|broadcast| D[Client A]
+    C -->|broadcast| E[Client B]`,
 			},
 			{
 				id: "metadata",
@@ -482,21 +458,6 @@ export const PAGE_GROUPS: PageGroup[] = [
 				snippet: SNIPPETS.kv,
 			},
 			{
-				id: "external-sql",
-				title: "External SQL",
-				description:
-					"Reference external SQL integration patterns for data access.",
-				docs: [
-					{
-						label: "External SQL",
-						href: "https://rivet.dev/docs/actors/external-sql",
-					},
-				],
-				actors: [],
-				snippet: SNIPPETS.kv,
-				demo: "config",
-			},
-			{
 				id: "large-payloads",
 				title: "Large Payloads",
 				description: "Handle large request and response bodies safely.",
@@ -509,6 +470,7 @@ export const PAGE_GROUPS: PageGroup[] = [
 	{
 		id: "realtime",
 		title: "Realtime and Connections",
+		icon: "radio",
 		pages: [
 			{
 				id: "connections-presence",
@@ -586,22 +548,8 @@ export const PAGE_GROUPS: PageGroup[] = [
 	{
 		id: "http-ws",
 		title: "HTTP and WebSocket",
+		icon: "globe",
 		pages: [
-			{
-				id: "http-api",
-				title: "HTTP API",
-				description:
-					"Route standard HTTP requests through actor handlers.",
-				docs: [
-					{
-						label: "HTTP API",
-						href: "https://rivet.dev/docs/actors/http-api",
-					},
-				],
-				actors: [],
-				snippet: SNIPPETS.rawHttp,
-				demo: "config",
-			},
 			{
 				id: "request-handler",
 				title: "Request Handler",
@@ -631,21 +579,6 @@ export const PAGE_GROUPS: PageGroup[] = [
 				actors: ["rawWebSocketChatRoom"],
 				snippet: SNIPPETS.rawWebSocket,
 				demo: "raw-websocket",
-			},
-			{
-				id: "fetch-websocket-handler",
-				title: "Fetch and WebSocket Handler",
-				description:
-					"Combine fetch and WebSocket handlers on the same actor.",
-				docs: [
-					{
-						label: "Fetch and WebSocket Handler",
-						href: "https://rivet.dev/docs/actors/fetch-and-websocket-handler",
-					},
-				],
-				actors: [],
-				snippet: SNIPPETS.rawWebSocket,
-				demo: "config",
 			},
 			{
 				id: "raw-http",
@@ -679,6 +612,7 @@ export const PAGE_GROUPS: PageGroup[] = [
 	{
 		id: "lifecycle",
 		title: "Lifecycle and Scheduling",
+		icon: "refresh-cw",
 		pages: [
 			{
 				id: "lifecycle-hooks",
@@ -764,37 +698,39 @@ export const PAGE_GROUPS: PageGroup[] = [
 			{
 				id: "versions",
 				title: "Versions",
-				description: "Understand actor versioning for safe rollouts.",
-				docs: [
-					{
-						label: "Versions",
-						href: "https://rivet.dev/docs/actors/versions",
-					},
-				],
+				description:
+					"Deploy new actor versions alongside existing ones. Traffic shifts gradually from v1 to v2 while both versions remain available, enabling safe rollouts.",
+				docs: [],
 				actors: [],
 				snippet: SNIPPETS.registry,
-				demo: "config",
+				demo: "diagram",
+				diagram: `graph LR
+    R[Router] -->|existing traffic| V1[Actor v1]
+    R -->|new instances| V2[Actor v2]
+    style V2 stroke:#ff4f00`,
 			},
 			{
 				id: "scaling",
 				title: "Scaling",
 				description:
-					"Review scaling options for actor capacity and concurrency.",
-				docs: [
-					{
-						label: "Scaling",
-						href: "https://rivet.dev/docs/actors/scaling",
-					},
-				],
+					"Each actor instance runs independently with its own state. Rivet routes requests by key, so actors scale horizontally across nodes without coordination.",
+				docs: [],
 				actors: [],
 				snippet: SNIPPETS.registry,
-				demo: "config",
+				demo: "diagram",
+				diagram: `graph LR
+    Req[Requests] --> Router
+    Router -->|key: a| A1[Actor A]
+    Router -->|key: b| A2[Actor B]
+    Router -->|key: c| A3[Actor C]
+    style Router stroke:#ff4f00`,
 			},
 		],
 	},
 	{
 		id: "queues",
 		title: "Queues",
+		icon: "list",
 		pages: [
 			{
 				id: "queue-basics",
@@ -848,29 +784,8 @@ export const PAGE_GROUPS: PageGroup[] = [
 	{
 		id: "workflows",
 		title: "Workflows",
+		icon: "git-branch",
 		pages: [
-			{
-				id: "workflow-overview",
-				title: "Workflow Overview",
-				description:
-					"Traverse core workflow patterns built on Rivet Actors.",
-				docs: [
-					{
-						label: "Workflows",
-						href: "https://rivet.dev/docs/workflows",
-					},
-				],
-				actors: [
-					"timer",
-					"order",
-					"batch",
-					"approval",
-					"dashboard",
-					"race",
-					"payment",
-				],
-				snippet: SNIPPETS.workflow,
-			},
 			{
 				id: "workflow-steps",
 				title: "Steps",
@@ -965,11 +880,124 @@ export const PAGE_GROUPS: PageGroup[] = [
 				actors: ["payment"],
 				snippet: SNIPPETS.workflow,
 			},
+			{
+				id: "workflow-history-simple",
+				title: "History: Simple Linear",
+				description:
+					"Replay a linear workflow history with timed step gaps.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistorySimple"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-loop",
+				title: "History: Loop",
+				description:
+					"Inspect loop iterations and trimmed workflow history.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryLoop"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-join",
+				title: "History: Join",
+				description:
+					"Capture parallel branches and merged history entries.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryJoin"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-race",
+				title: "History: Race",
+				description:
+					"Record race branches with a winning path.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryRace"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-full",
+				title: "History: Full Workflow",
+				description:
+					"Run a full workflow with steps, loops, joins, races, sleeps, listens, and removals. Use Seed Messages to unblock listen steps.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryFull"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-in-progress",
+				title: "History: In Progress",
+				description:
+					"Show a workflow with a running step still in progress.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryInProgress"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-retrying",
+				title: "History: Retrying",
+				description:
+					"Demonstrate step retries and backoff in workflow history.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryRetrying"],
+				snippet: SNIPPETS.workflow,
+			},
+			{
+				id: "workflow-history-failed",
+				title: "History: Failed",
+				description:
+					"Capture a failed workflow after retries are exhausted.",
+				docs: [
+					{
+						label: "Workflows",
+						href: "https://rivet.dev/docs/workflows",
+					},
+				],
+				actors: ["workflowHistoryFailed"],
+				snippet: SNIPPETS.workflow,
+			},
 		],
 	},
 	{
 		id: "inter-actor",
 		title: "Inter-Actor and Patterns",
+		icon: "network",
 		pages: [
 			{
 				id: "communicating-between-actors",
@@ -985,65 +1013,73 @@ export const PAGE_GROUPS: PageGroup[] = [
 				snippet: SNIPPETS.actions,
 			},
 			{
-				id: "design-patterns",
-				title: "Design Patterns",
+				id: "pattern-fan-out",
+				title: "Pattern: Fan-out",
 				description:
-					"Review proven actor design patterns and tradeoffs.",
-				docs: [
-					{
-						label: "Design Patterns",
-						href: "https://rivet.dev/docs/actors/design-patterns",
-					},
-				],
+					"A source actor distributes work across multiple worker actors for parallel processing. Each worker handles a portion of the load independently.",
+				docs: [],
 				actors: [],
 				snippet: SNIPPETS.registry,
-				demo: "config",
+				demo: "diagram",
+				diagram: `graph LR
+    S[Source Actor] --> W1[Worker A]
+    S --> W2[Worker B]
+    S --> W3[Worker C]
+    W1 --> R1[Result A]
+    W2 --> R2[Result B]
+    W3 --> R3[Result C]`,
+			},
+			{
+				id: "pattern-aggregator",
+				title: "Pattern: Aggregator",
+				description:
+					"Multiple producer actors send data to a single collector actor that aggregates results. Useful for combining metrics, votes, or sensor readings.",
+				docs: [],
+				actors: [],
+				snippet: SNIPPETS.registry,
+				demo: "diagram",
+				diagram: `graph LR
+    S1[Sensor 1] --> C[Collector Actor]
+    S2[Sensor 2] --> C
+    S3[Sensor 3] --> C
+    C --> D[Dashboard]`,
+			},
+			{
+				id: "pattern-router",
+				title: "Pattern: Router",
+				description:
+					"A router actor inspects incoming requests and forwards them to the appropriate handler actor based on key, type, or other criteria.",
+				docs: [],
+				actors: [],
+				snippet: SNIPPETS.registry,
+				demo: "diagram",
+				diagram: `graph LR
+    Cl[Client] --> R[Router Actor]
+    R -->|type: order| H1[Order Handler]
+    R -->|type: payment| H2[Payment Handler]
+    R -->|type: notification| H3[Notification Handler]`,
 			},
 		],
 	},
 	{
 		id: "testing",
 		title: "Testing and Debugging",
+		icon: "flask-conical",
 		pages: [
 			{
 				id: "testing",
 				title: "Testing",
 				description:
-					"Use the driver test suite actors to validate behavior.",
-				docs: [
-					{
-						label: "Testing",
-						href: "https://rivet.dev/docs/actors/testing",
-					},
-				],
-				actors: [
-					"counter",
-					"counterConn",
-					"queueActor",
-					"rawHttpActor",
-					"rawWebSocketActor",
-				],
+					"Use the driver test suite to validate actor behavior in isolation.",
+				docs: [],
+				actors: [],
 				snippet: SNIPPETS.testing,
-			},
-		],
-	},
-	{
-		id: "ai-ugc",
-		title: "AI and UGC",
-		pages: [
-			{
-				id: "ai-ugc",
-				title: "AI and User-Generated Actors",
-				description:
-					"Combine AI-driven actors with user-generated templates.",
-				docs: [
-					{
-						label: "AI and User-Generated Actors",
-						href: "https://rivet.dev/docs/actors/ai-and-user-generated-actors",
-					},
-				],
-				actors: ["aiAgent"],
-				snippet: SNIPPETS.ai,
+				demo: "diagram",
+				diagram: `graph LR
+    T[Test Suite] -->|setupTest| R[Registry]
+    R -->|spawn| A[Actor Instance]
+    T -->|action| A
+    A -->|result| T`,
 			},
 		],
 	},

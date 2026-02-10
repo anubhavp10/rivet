@@ -96,6 +96,16 @@ import { approval } from "./actors/workflow/approval.ts";
 import { dashboard } from "./actors/workflow/dashboard.ts";
 import { race } from "./actors/workflow/race.ts";
 import { payment } from "./actors/workflow/payment.ts";
+import {
+	workflowHistorySimple,
+	workflowHistoryLoop,
+	workflowHistoryJoin,
+	workflowHistoryRace,
+	workflowHistoryFull,
+	workflowHistoryInProgress,
+	workflowHistoryRetrying,
+	workflowHistoryFailed,
+} from "./actors/workflow/history-examples.ts";
 // Inter-actor
 import {
 	inventory,
@@ -181,6 +191,14 @@ export const registry = setup({
 		dashboard,
 		race,
 		payment,
+		workflowHistorySimple,
+		workflowHistoryLoop,
+		workflowHistoryJoin,
+		workflowHistoryRace,
+		workflowHistoryFull,
+		workflowHistoryInProgress,
+		workflowHistoryRetrying,
+		workflowHistoryFailed,
 		workflowCounterActor,
 		workflowQueueActor,
 		workflowSleepActor,
