@@ -17,7 +17,6 @@ import {
 	getOrCreateCloudNamespaceContext,
 	getOrCreateEngineContext,
 	getOrCreateEngineNamespaceContext,
-	getOrCreateInspectorContext,
 	getOrCreateOrganizationContext,
 	getOrCreateProjectContext,
 } from "./app/data-providers/cache";
@@ -52,7 +51,6 @@ export const router = createRouter({
 		queryClient: queryClient,
 		getOrCreateCloudContext,
 		getOrCreateEngineContext,
-		getOrCreateInspectorContext,
 		getOrCreateOrganizationContext,
 		getOrCreateProjectContext,
 		getOrCreateCloudNamespaceContext,
